@@ -1,6 +1,38 @@
 <img src="assets/header.svg" width="100%" alt="Owsper: systems, firmware and software, with hands on the hardware underneath">
 
-<img src="assets/stack.svg" width="100%" alt="Stack: systems, software, firmware, hardware">
+<p align="center">
+  <img src="https://cdn.simpleicons.org/python" width="76" height="76" alt="Python">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/cplusplus" width="68" height="68" alt="C++">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" width="62" height="62" alt="C#">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/typescript" width="58" height="58" alt="TypeScript">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/pytorch" width="70" height="70" alt="PyTorch">
+  <br>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" width="58" height="58" alt="Java">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/fastapi" width="62" height="62" alt="FastAPI">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" width="66" height="66" alt="Unity">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/postgresql" width="58" height="58" alt="PostgreSQL">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/sqlalchemy" width="52" height="52" alt="SQLAlchemy">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/sqlite" width="48" height="48" alt="SQLite">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/qt" width="46" height="46" alt="Qt, used through PySide6">
+  <br>
+  <img src="https://cdn.simpleicons.org/streamlit" width="46" height="46" alt="Streamlit">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/opencv" width="52" height="52" alt="OpenCV">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/mediapipe" width="48" height="48" alt="MediaPipe">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/paddlepaddle" width="48" height="48" alt="PaddleOCR">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/arduino" width="50" height="50" alt="Arduino Uno">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/espressif" width="44" height="44" alt="ESP32-S3">
+  <br>
+  <img src="https://cdn.simpleicons.org/platformio" width="44" height="44" alt="PlatformIO">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/githubactions" width="42" height="42" alt="GitHub Actions">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/git" width="40" height="40" alt="Git">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/pytest" width="38" height="38" alt="pytest">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/gradle" width="36" height="36" alt="Gradle">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/jsonwebtokens" width="34" height="34" alt="JSON Web Tokens">
+</p>
+
+<p align="center">
+  <sub>no logo mark: MuJoCo · Tesseract · EasyOCR · TrOCR · ConvNeXt-Tiny · Grad-CAM · SHAP · HLSL · HDRP · Fabric · USB HID · serial bring-up · HC-SR04 · PIR · breadboard · local-first</sub>
+</p>
 
 <p>
   <a href="https://github.com/Owsper/ESP32flightController"><img src="assets/card-esp32flightcontroller.svg" width="49%" alt="ESP32flightController: A whole flight deck in one joystick. Axes pass a dead zone and a response curve, then reach the PC as a USB HID controller."></a>
