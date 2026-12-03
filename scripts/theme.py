@@ -102,7 +102,7 @@ def _contrast(a, b):
     hi, lo = sorted((_lum(a), _lum(b)), reverse=True)
     return (hi + .05) / (lo + .05)
 
-def legible(color, bg=TILE_BG, target=3.6):
+def legible(color, bg=TILE_BG, target=5.0):
     """Lift a brand colour toward ice until it reads on the dark tile."""
     if _contrast(color, bg) >= target:
         return color
@@ -130,7 +130,7 @@ def tool_tile(x, y, size, name, accent):
     key = icon_of(name)
     if key:
         d, color = ICONS[key]
-        inner, pad = size * .56, size * .22
+        inner, pad = size * .60, size * .20
         glyph = (f'<g transform="translate({x + pad:.2f},{y + pad:.2f}) scale({inner / 24:.4f})">'
                  f'<path d="{d}" fill="{legible(color)}"/></g>')
     else:

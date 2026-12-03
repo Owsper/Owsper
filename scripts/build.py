@@ -30,20 +30,40 @@ def window(W, H, u, title, orbs):
 CSS_CUR = ".cur{animation:blink 1.1s steps(1) infinite}@keyframes blink{50%{opacity:0}}"
 CSS_FOG = ".fog{animation:drift 22s cubic-bezier(.645,.045,.355,1) infinite alternate}@keyframes drift{to{transform:translate(-26px,8px)}}"
 
-# ---- stack: `ls ~/stack`, one row per layer, top of the stack first ----
+# ---- stack: a scattered plate of tool marks, grouped only by colour ----
 def stack():
-    W, H, u = 1200, 268, "st"
-    defs, body, x, y, w, h = window(W, H, u, "~/stack", [(1000, 280, 380, 110, FOG1, .5), (120, 0, 300, 90, FOG2, .4)])
+    W, H, u = 1200, 460, "st"
+    defs, body, x, y, w, h = window(W, H, u, "~/stack", [(1000, 320, 380, 130, FOG1, .5), (120, 0, 300, 110, FOG2, .4)])
     lx = x + 26
     body += f'<text x="{lx}" y="{y+60}" font-family="{MONO}" font-size="13" fill="{MUTED}"><tspan fill="{CYAN}">$</tspan> ls ~/stack</text>'
-    for i, k in enumerate(["sys", "sw", "fw", "hw"]):
-        c = LAYER[k]; ry = y + 96 + i * 38
-        body += (f'<rect x="{lx}" y="{ry-13}" width="3" height="18" rx="1.5" fill="{c}"/>'
-                 f'<text x="{lx+14}" y="{ry+1}" font-family="{MONO}" font-size="13" fill="{c}">{k}/</text>')
-        cx = lx + 74
-        for tool in CFG["stack"][k]:
-            body += tool_tile(cx, ry - 15, 30, tool, c)
-            cx += 37
+    tools = [(k, t) for k in ("sys", "sw", "fw", "hw") for t in CFG["stack"][k]]
+    rnd = random.Random(7); rnd.shuffle(tools)
+    cols = 6; rows = -(-len(tools) // cols)
+    ax0, ax1 = x + 40, x + w - 40
+    ay0, ay1 = y + 92, y + h - 50
+    cw = (ax1 - ax0) / cols
+    placed = []
+    for i, (k, tool) in enumerate(tools):
+        c = i % cols                                  # column only sets the x band
+        cellx = ax0 + c * cw
+        want = rnd.uniform(44, 62)
+        for attempt in range(80):
+            s = want if attempt < 55 else want * .86   # shrink only if the band is crowded
+            tx = min(max(cellx + rnd.uniform(4, max(5, cw - s - 4)), ax0 + 4), ax1 - s - 4)
+            ty = rnd.uniform(ay0 + 4, max(ay0 + 5, ay1 - s - 4))
+            pad = 4
+            if all(tx + s + pad <= px or px + ps + pad <= tx
+                   or ty + s + pad <= py or py + ps + pad <= ty for px, py, ps in placed):
+                break
+        placed.append((tx, ty, s))
+        cx, cy, rot = tx + s / 2, ty + s / 2, rnd.uniform(-7, 7)
+        body += (f'<g transform="rotate({rot:.1f} {cx:.1f} {cy:.1f})">'
+                 f'{tool_tile(tx, ty, s, tool, LAYER[k])}</g>')
+    ly, gx = y + h - 16, lx
+    for k in ("sys", "sw", "fw", "hw"):          # colour key, no rows to read
+        body += (f'<circle cx="{gx+3}" cy="{ly-3.5}" r="3" fill="{LAYER[k]}"/>'
+                 f'<text x="{gx+12}" y="{ly}" font-family="{MONO}" font-size="10.5" letter-spacing=".6" fill="{MUTED}">{k}</text>')
+        gx += 32 + len(k) * 7
     body += grain_and_frame(W, H, u)
     return wrap(W, H, defs, body, CSS_FOG, "Stack: systems, software, firmware, hardware")
 
@@ -62,7 +82,7 @@ def card(p, i):
     sc = STATUS.get(p["status"], MUTED)
     tools = [t.strip() for t in p["stack"].split("/") if t.strip()]
     accent = LAYER[p["layers"][0]]
-    body += "".join(tool_tile(lx + j * 31, y + 138, 24, t, accent) for j, t in enumerate(tools))
+    body += "".join(tool_tile(lx + j * 34, y + 136, 26, t, accent) for j, t in enumerate(tools))
     body += (f'<text x="{lx}" y="{y+176}" font-family="{MONO}" font-size="12" fill="{MUTED}">{tags}   status: '
              f'<tspan fill="{sc}">{esc(p["status"])}</tspan><tspan class="cur" fill="{CYAN}"> ▍</tspan></text>')
     body += grain_and_frame(W, H, u)
