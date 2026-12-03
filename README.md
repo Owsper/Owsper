@@ -1,6 +1,7 @@
 <img src="assets/header.svg" width="100%" alt="Owsper: systems, firmware and software, with hands on the hardware underneath">
 
 <p align="center">
+<<<<<<< HEAD
   <img src="https://cdn.simpleicons.org/python" width="76" height="76" alt="Python">&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/cplusplus" width="68" height="68" alt="C++">&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" width="62" height="62" alt="C#">&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/typescript" width="58" height="58" alt="TypeScript">&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/javascript" width="56" height="56" alt="JavaScript">&nbsp;&nbsp;&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" width="58" height="58" alt="Java 17">
   <br>
   <img src="https://cdn.simpleicons.org/react" width="58" height="58" alt="React 19">&nbsp;&nbsp;<img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" width="62" height="62" alt="Unity 6">&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/pytorch" width="64" height="64" alt="PyTorch">&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/qt" width="44" height="44" alt="Qt 6, through PySide6">&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/fastapi" width="54" height="54" alt="FastAPI">&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/flask" width="46" height="46" alt="Flask">&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/hono" width="42" height="42" alt="Hono">&nbsp;&nbsp;<img src="https://cdn.simpleicons.org/postgresql" width="54" height="54" alt="PostgreSQL">
@@ -19,6 +20,39 @@
 <p align="center">
   <sub>no logo mark: MuJoCo &middot; Whisper large-v3 &middot; Kokoro TTS &middot; Tesseract &middot; EasyOCR &middot; TrOCR &middot; ConvNeXt-Tiny &middot; EfficientNetV2 &middot; Grad-CAM &middot; SHAP &middot; torchvision &middot; Pillow &middot; LeRobot &middot; Dream Labs SDK &middot; Groq &middot; Cerebras &middot; OpenAI-compatible API</sub><br>
   <sub>HLSL &middot; HDRP &middot; ShaderGraph &middot; Fabric &middot; Mixin &middot; Minecraft 1.19.2 &middot; psycopg 3 &middot; uvicorn &middot; ReportLab &middot; openpyxl &middot; bcrypt &middot; BeautifulSoup &middot; lxml &middot; tenacity &middot; python-docx &middot; PyMuPDF &middot; soundfile &middot; RNNoise &middot; USB HID &middot; HC-SR04 &middot; PIR &middot; breadboard &middot; serial bring-up &middot; g++ 17 &middot; local-first</sub>
+=======
+  <img src="https://cdn.simpleicons.org/python" width="76" height="76" alt="Python">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/cplusplus" width="68" height="68" alt="C++">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg" width="62" height="62" alt="C#">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/typescript" width="58" height="58" alt="TypeScript">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/pytorch" width="70" height="70" alt="PyTorch">
+  <br>
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg" width="58" height="58" alt="Java">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/fastapi" width="62" height="62" alt="FastAPI">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/unity/unity-original.svg" width="66" height="66" alt="Unity">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/postgresql" width="58" height="58" alt="PostgreSQL">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/sqlalchemy" width="52" height="52" alt="SQLAlchemy">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/sqlite" width="48" height="48" alt="SQLite">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/qt" width="46" height="46" alt="Qt, used through PySide6">
+  <br>
+  <img src="https://cdn.simpleicons.org/streamlit" width="46" height="46" alt="Streamlit">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/opencv" width="52" height="52" alt="OpenCV">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/mediapipe" width="48" height="48" alt="MediaPipe">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/paddlepaddle" width="48" height="48" alt="PaddleOCR">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/arduino" width="50" height="50" alt="Arduino Uno">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/espressif" width="44" height="44" alt="ESP32-S3">
+  <br>
+  <img src="https://cdn.simpleicons.org/platformio" width="44" height="44" alt="PlatformIO">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/githubactions" width="42" height="42" alt="GitHub Actions">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/git" width="40" height="40" alt="Git">&nbsp;&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/pytest" width="38" height="38" alt="pytest">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/gradle" width="36" height="36" alt="Gradle">&nbsp;&nbsp;
+  <img src="https://cdn.simpleicons.org/jsonwebtokens" width="34" height="34" alt="JSON Web Tokens">
+</p>
+
+<p align="center">
+  <sub>no logo mark: MuJoCo · Tesseract · EasyOCR · TrOCR · ConvNeXt-Tiny · Grad-CAM · SHAP · HLSL · HDRP · Fabric · USB HID · serial bring-up · HC-SR04 · PIR · breadboard · local-first</sub>
+>>>>>>> 59db8add86f280947e061c115a69a9f919d34446
 </p>
 
 <p>
