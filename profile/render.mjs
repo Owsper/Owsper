@@ -402,7 +402,10 @@ function stack(pal) {
   const totalTools = Object.values(groups).reduce((a, b) => a + b.length, 0);
   const rows = Object.values(groups).reduce((a, g) => a + Math.ceil(g.length / per), 0);
   const H = y0 + rows * rowH + 16;
-  let body = t(36, 48, '$ ls stack/', { size: 24, bold: true, cls: A.c('fade', 0.3) }) + t(W - 36, 48, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end', cls: A.c('fade', 0.5) });
+  const stackIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
+  let body = '';
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${36 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${stackIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(78, 56, 'Stack', { size: 24, bold: true, cls: A.c('fade', 0.3) }) + t(W - 36, 56, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end', cls: A.c('fade', 0.5) });
   let y = y0;
   for (const [grp, items] of Object.entries(groups)) {
     const rowsG = Math.ceil(items.length / per);
@@ -472,7 +475,10 @@ function languages(pal, ox = 0) {
 function streak(pal) {
   const W = 1280, H = 368, A = new Anim(14), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const cal = data.calendar, { best, current } = streaks(cal), pitch = 16, gx = 40, gy = 136;
-  let body = t(40, 48, '$ git streak', { size: 24, bold: true, cls: A.c('fade', 0.3) });
+  let body = '';
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) body += `<rect x="${40 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+  body += t(72, 56, 'Contributions', { size: 24, bold: true, cls: A.c('fade', 0.3) });
+  body += t(224, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
   if (sample) body += t(W - 40, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const first = new Date(cal[0].date + 'T00:00:00Z').getUTCDay();
   const lvl = (c) => (c === 0 ? 0 : c < 3 ? 1 : c < 7 ? 2 : 3);
@@ -486,7 +492,7 @@ function streak(pal) {
   body += stat(196, 'current streak', `${current.len} days`, current.len ? `${fmtDate(cal[current.s].date)} – ${fmtDate(cal[current.e].date)}` : 'no active streak', 1.6);
   body += stat(292, 'longest streak', `${best.len} days`, best.len ? `${fmtDate(cal[best.s].date)} – ${fmtDate(cal[best.e].date)}` : '–', 2);
   const H2 = H;
-  return shell({ w: W, h: H2, title: 'Contribution streak', desc: `${data.total} contributions in the last year, current streak ${current.len} days, longest streak ${best.len} days.`, pal, anim: A, chars, body, css });
+  return shell({ w: W, h: H2, title: 'Contributions', desc: `${data.total} contributions in the last year, current streak ${current.len} days, longest streak ${best.len} days.`, pal, anim: A, chars, body, css });
 }
 
 function projectsHead(pal) {
