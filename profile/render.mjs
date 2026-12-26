@@ -262,24 +262,14 @@ function header(pal) {
   }
   const cxm = gx + (cols * pitch) / 2 - 2;
   body += t(cxm, 324, cfg.role, { size: 28, bold: true, anchor: 'middle' });
-  const locLine = cfg.location ? `// ${cfg.location}` : `// ${cfg.fact}`;
-  body += t(cxm, 358, locLine, { size: 20, fill: pal.muted, anchor: 'middle' });
-  body += t(cxm, 392, `@${cfg.username}`, { size: 16, fill: l[3], anchor: 'middle' });
+  body += t(cxm, 358, `@${cfg.username}`, { size: 16, fill: l[3], anchor: 'middle' });
   return shell({ w: W, h: H, title: `${cfg.name} — ${cfg.role}`, desc: `Profile header of ${cfg.username}: pixel-art portrait and the name ${cfg.name} lit up on a contribution grid.`, pal, anim: A, chars, body,
     css: css + `.nm{fill:${l[4]}}` });
 }
 
 function about(pal) {
   const W = 1280, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const { best } = streaks(data.calendar);
-  const langs = data.languages.slice(0, 3).map((x) => x.name).join(', ');
-  const total = data.commits == null ? data.total : data.commits;
-  const rows = [
-    { hash: hash7('writing ' + langs), head: true, msg: 'Writing ' + langs, date: '2026' },
-    { hash: hash7('contributions ' + total), head: false, msg: `${total.toLocaleString()} contributions in the last year`, date: 'last 12 months' },
-    { hash: hash7('streak ' + best.len), head: false, msg: `Longest streak: ${best.len} days`, date: '2026' },
-  ];
-  const rowH = 56, y0 = 112, H = y0 + (rows.length - 1) * rowH + 44;
+  const items = cfg.about, rowH = 56, y0 = 112, H = y0 + (items.length - 1) * rowH + 44;
   let body = '';
   // title row: 2x3 green icon + About + git log --graph
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
@@ -290,17 +280,14 @@ function about(pal) {
   // command prompt
   body += t(40, 80, '$ git log --graph --oneline --decorate', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
   // vertical green line
-  body += `<rect x="62" y="${y0 - 12}" width="4" height="${(rows.length - 1) * rowH + 24}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
-  rows.forEach((it, i) => {
-    const y = y0 + i * rowH, d = 0.6 + i * 0.7;
-    body += `<rect x="56" y="${y - 6}" width="12" height="12" rx="2" class="${it.head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
-    body += t(84, y, it.hash, { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) });
+  body += `<rect x="62" y="${y0 - 12}" width="4" height="${(items.length - 1) * rowH + 24}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
+  items.forEach((it, i) => {
+    const y = y0 + i * rowH, d = 0.5 + i * 0.5, head = i === 0;
+    body += `<rect x="56" y="${y - 6}" width="12" height="12" rx="2" class="${head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
+    body += t(84, y, hash7(it.message), { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) });
     let x = 84 + 7 * 12 + 12;
-    if (it.head) {
-      body += t(x, y, '(HEAD -> main)', { size: 20, fill: l[4], bold: true, cls: A.c('fade', d + 0.2) });
-      x += 15 * 12 + 16;
-    }
-    body += t(x, y, it.msg, { size: 20, cls: A.c('slide', d + 0.3) });
+    if (head) { body += t(x, y, '(HEAD -> main)', { size: 20, fill: l[4], bold: true, cls: A.c('fade', d + 0.2) }); x += 15 * 12 + 16; }
+    body += t(x, y, it.message, { size: 20, cls: A.c('slide', d + 0.3) });
     body += t(W - 40, y, it.date, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('fade', d + 0.4) });
   });
   return shell({ w: W, h: H, title: 'About', desc: 'git log --graph of what I am building, learning and have shipped.', pal, anim: A, chars, body, css });
@@ -338,8 +325,12 @@ function stats(pal, ox = 0) {
   const commitsVal = (data.commits == null) ? data.total : data.commits;
   const commitsLabel = (data.commits == null) ? 'contrib.' : 'commits';
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
-  let body = t(32, 48, '$ git shortlog', { size: 24, bold: true, cls: A.c('fade', 0.3) });
+  let body = '';
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) body += `<rect x="${32 + c * 11}" y="${24 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+  body += t(68, 48, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(152, 48, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
+  body += `<rect x="32" y="64" width="${W - 64}" height="1" fill="${pal.border}"/>`;
   const bh = 20, bw = 64, base = 340, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
   cols.forEach(([label, v], ci) => {
     const n = v > 0 ? clamp(Math.ceil(Math.log2(v + 1)) + 1, 1, 9) : 0, x = 32 + ci * colW + (colW - bw) / 2;
@@ -359,8 +350,12 @@ function languages(pal, ox = 0) {
   const sq = top.map((x) => Math.floor(x.pct)); let rem = 100 - sq.reduce((a, b) => a + b, 0);
   top.map((x, i) => [x.pct - Math.floor(x.pct), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rem-- > 0) sq[i]++; });
   const colors = [l[3], mix(pal.muted, pal.card, 0), mix(pal.muted, pal.card, 0.4), mix(pal.muted, pal.card, 0.65), pal.border];
-  let body = t(32, 48, '$ git lang --stat', { size: 24, bold: true, cls: A.c('fade', 0.3) });
+  let body = '';
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) body += `<rect x="${32 + c * 11}" y="${24 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+  body += t(68, 48, 'Languages', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(210, 48, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
+  body += `<rect x="32" y="64" width="${W - 64}" height="1" fill="${pal.border}"/>`;
   const owner = []; sq.forEach((n, i) => { for (let k = 0; k < n; k++) owner.push(i); });
   const p = 32, gx = 32, gy = 72;
   owner.forEach((o, i) => body += `<rect x="${gx + (i % 10) * p}" y="${gy + Math.floor(i / 10) * p}" width="28" height="28" rx="4" fill="${colors[o]}" class="a ${A.c('pop', 0.2 + i * 0.04)}"/>`);
@@ -413,13 +408,29 @@ function projectsHead(pal) {
 
 function project(pal, p, idx, ox = 0) {
   const W = 636, H = 240, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const langColor = { JavaScript: l[3], 'C#': l[4], Python: l[2], HTML: l[1] }[p.language] ?? l[3];
-  let body = t(32, 52, p.name, { size: 28, bold: true, cls: A.c('slide', 0.25) });
-  wrap(p.description, 40).slice(0, 3).forEach((ln, i) => body += t(32, 92 + i * 28, ln, { size: 20, fill: pal.muted, cls: A.c('fade', 0.5 + i * 0.2) }));
-  body += `<rect x="32" y="${H - 48}" width="12" height="12" rx="2" fill="${langColor}" class="a ${A.c('pop', 1.2)}"/>` + t(52, H - 36, p.language, { size: 20, bold: true, cls: A.c('fade', 1.2) });
-  let x = 52 + p.language.length * 12 + 24;
-  p.tags.slice(0, 3).forEach((g, i) => { const w = Math.ceil(g.length * 9.6) + 16; body += `<g class="${A.c('pop', 1.4 + i * 0.2)} a"><rect x="${x}" y="${H - 58}" width="${w}" height="30" rx="4" class="l0"/>` + t(x + 8, H - 36, g, { size: 16 }) + '</g>'; x += w + 8; });
-  return shell({ w: W, h: H, ox, canvas: 640, title: `${p.name}: ${p.description}`, desc: `${p.name} (${p.language}); tags ${p.tags.join(', ')}.`, pal, anim: A, chars, body, css });
+  const langColor = { 'C++': '#F85149', Python: '#58A6FF', TypeScript: '#3178C6', HLSL: '#AACE60', JavaScript: '#F1E05A', Java: '#B07219', 'C#': '#178600' }[p.language] ?? l[3];
+  const subtitle = `github.com/owsper/${(p.url || '').split('/').pop() || p.name}`;
+  let body = '';
+  // bookmark/flag icon (top-left)
+  body += `<g class="a ${A.c('fade', 0.15)}"><path d="M32 26 L32 50 L42 42 L52 50 L52 26 Z" fill="${l[4]}"/></g>`;
+  // title
+  body += t(60, 44, p.name, { size: 22, bold: true, cls: A.c('slide', 0.2) });
+  // subtitle (url)
+  body += t(32, 68, subtitle, { size: 16, fill: pal.muted, cls: A.c('fade', 0.3) });
+  // 3x3 grid icon (top-right)
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    body += `<rect x="${W - 52 + c * 9}" y="${24 + r * 9}" width="6" height="6" rx="1" fill="${l[4]}" class="a ${A.c('fade', 0.25 + (r * 3 + c) * 0.04)}"/>`;
+  }
+  // description
+  wrap(p.description || '', 62).slice(0, 2).forEach((ln, i) => body += t(32, 100 + i * 24, ln, { size: 16, fill: pal.muted, cls: A.c('fade', 0.45 + i * 0.15) }));
+  // bottom-left: language indicator + name
+  body += `<rect x="32" y="${H - 40}" width="12" height="12" rx="2" fill="${langColor}" class="a ${A.c('pop', 1.0)}"/>`;
+  body += t(52, H - 28, p.language, { size: 18, bold: true, cls: A.c('fade', 1.0) });
+  // bottom-right: star icon + count
+  const scx = W - 62, scy = H - 32;
+  body += `<g class="a ${A.c('fade', 1.1)}"><polygon points="${scx},${scy-9} ${scx+2.5},${scy-3} ${scx+9},${scy-3} ${scx+3.5},${scy+1} ${scx+5.5},${scy+8} ${scx},${scy+4} ${scx-5.5},${scy+8} ${scx-3.5},${scy+1} ${scx-9},${scy-3} ${scx-2.5},${scy-3}" fill="${pal.muted}"/></g>`;
+  body += t(W - 48, H - 28, '0', { size: 18, fill: pal.muted, cls: A.c('fade', 1.1) });
+  return shell({ w: W, h: H, ox, canvas: 640, title: `${p.name}: ${p.description}`, desc: `${p.name} (${p.language}); ${p.description}`, pal, anim: A, chars, body, css });
 }
 
 function linkBtn(pal, k, i) {
