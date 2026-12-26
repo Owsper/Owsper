@@ -74,7 +74,7 @@ class Anim {
     if (kind === 'bgCell') {
       const fb = Math.max(0, Math.min(9, Math.round(extra.fadeBucket ?? delay)));
       const inStart = Math.round(fb * (15 / 9));
-      const inEnd = inStart + 8;
+      const inEnd = inStart + 10;
       const outStart = 30 + Math.round(fb * (10 / 9));
       const name = `bgCell_${fb}`;
       this.used.set(name, { kind, fb, inStart, inEnd, outStart });
@@ -83,10 +83,12 @@ class Anim {
     if (kind === 'nameCell') {
       const cb = Math.max(0, Math.min(11, Math.round(delay)));
       const inStart = 50 + Math.round(cb * (10 / 11));
-      const inEnd = inStart + 6;
+      const inEnd = inStart + 8;
       const outStart = 80 + Math.round(cb * (10 / 11));
+      const glareStart = 58 + Math.round(cb * (10 / 11));
+      const glareEnd = glareStart + 3;
       const name = `nameCell${cb}`;
-      this.used.set(name, { kind, cb, inStart, inEnd, outStart });
+      this.used.set(name, { kind, cb, inStart, inEnd, outStart, glareStart, glareEnd });
       return name;
     }
     if (kind === 'bloom') {
@@ -120,7 +122,7 @@ class Anim {
       const T = this.T;
       if (info.kind === 'rolePop') {
         out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
-        out += `@keyframes ${name}{0%,45%{opacity:0;transform:scale(.92)} 55%,80%{opacity:1;transform:scale(1)} 90%{opacity:0;transform:translateY(8px) scale(1)} 100%{opacity:0;transform:translateY(10px) scale(1)}}`;
+        out += `@keyframes ${name}{0%,10%{opacity:0;transform:translateY(6px) scale(.92)} 15%,80%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(6px) scale(1)}}`;
         continue;
       }
       if (info.kind === 'bgCell') {
@@ -130,9 +132,9 @@ class Anim {
         continue;
       }
       if (info.kind === 'nameCell') {
-        const { inStart, inEnd, outStart } = info;
+        const { inStart, inEnd, outStart, glareStart, glareEnd } = info;
         out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
-        out += `@keyframes ${name}{0%,45%{opacity:0} ${inStart}%,${inEnd}%{opacity:1} ${outStart}%,100%{opacity:0}}`;
+        out += `@keyframes ${name}{0%,45%{opacity:0;fill:${this.sw.lo}} ${inStart}%,${glareStart}%{opacity:1;fill:${this.sw.lo}} ${glareEnd}%{opacity:1;fill:${this.sw.hi}} ${glareEnd + 2}%,${outStart}%{opacity:1;fill:${this.sw.lo}} 100%{opacity:0;fill:${this.sw.lo}}}`;
         continue;
       }
       if (info.kind === 'bloom') {
@@ -274,9 +276,9 @@ function levelCss(pal) {
 }
 
 function header(pal) {
-  const W = 1280, H = 420, A = new Anim(10), { chars, t } = textKit(pal), { l, s7, css } = levelCss(pal);
+  const W = 1280, H = 420, A = new Anim(14), { chars, t } = textKit(pal), { l, s7, css } = levelCss(pal);
   const dark = pal.card[1] < '5';
-  A.sw = { lo: l[4], hi: dark ? "#FFD0D1" : "#F08A80" };
+  A.sw = { lo: l[4], hi: "#FFFFFF" };
   let body = '';
   // photo
   if (photoLum) {
@@ -293,7 +295,11 @@ function header(pal) {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const v = r(), lv = v < 0.55 ? 0 : v < 0.8 ? 1 : v < 0.95 ? 2 : 3;
     const fb = Math.round((x / cols) * 9);
-    body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l${lv} a ${A.c('bgCell', fb, { fadeBucket: fb })}"/>`;
+    if (lv === 0) {
+      body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l0"/>`;
+    } else {
+      body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l${lv} a ${A.c('bgCell', fb, { fadeBucket: fb })}"/>`;
+    }
   }
   const { cells, cols: nc } = nameCells(cfg.name), off = Math.floor((cols - nc) / 2), top = 4;
   for (const [cx, cy] of cells) {
@@ -310,26 +316,33 @@ function header(pal) {
 
 function about(pal) {
   const W = 1280, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const items = cfg.about, rowH = 56, y0 = 112, H = y0 + (items.length - 1) * rowH + 44;
+  const items = cfg.about, rowH = 56;
+  const innerX = 32, innerY = 80, innerW = W - 64, innerH = 40 + (items.length - 1) * rowH + 44;
+  const y0 = innerY + 56;
+  const H = innerY + innerH + 24;
+  const innerFill = pal.card;
   let body = '';
-  // title row: 2x3 green icon + About + git log --graph
+  // title row: 2x3 green icon + About + git log --graph (outside inner box) with good padding
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    body += `<rect x="${36 + c * 11}" y="${18 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+    body += `<rect x="${36 + c * 11}" y="${28 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
   }
-  body += t(72, 44, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(156, 44, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
-  // command prompt
-  body += t(40, 80, '$ git log --graph --oneline --decorate', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
-  // vertical green line
-  body += `<rect x="62" y="${y0 - 12}" width="4" height="${(items.length - 1) * rowH + 24}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
+  body += t(72, 52, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(156, 52, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  // inner terminal box
+  body += `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="8" fill="${innerFill}" stroke="${pal.border}"/>`;
+  // command prompt inside inner box
+  body += t(innerX + 16, innerY + 28, '$ git log --graph --oneline --decorate', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
+  body += `<rect x="${innerX + 16}" y="${innerY + 40}" width="${innerW - 32}" height="1" fill="${pal.border}"/>`;
+  // vertical green line inside inner box
+  body += `<rect x="${innerX + 30}" y="${y0 - 12}" width="4" height="${(items.length - 1) * rowH + 24}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
   items.forEach((it, i) => {
     const y = y0 + i * rowH, d = 0.5 + i * 0.5, head = i === 0;
-    body += `<rect x="56" y="${y - 6}" width="12" height="12" rx="2" class="${head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
-    body += t(84, y, hash7(it.message), { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) });
-    let x = 84 + 7 * 12 + 12;
+    body += `<rect x="${innerX + 24}" y="${y - 6}" width="12" height="12" rx="2" class="${head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
+    body += t(innerX + 52, y, hash7(it.message), { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) });
+    let x = innerX + 52 + 7 * 12 + 12;
     if (head) { body += t(x, y, '(HEAD -> main)', { size: 20, fill: l[4], bold: true, cls: A.c('fade', d + 0.2) }); x += 15 * 12 + 16; }
     body += t(x, y, it.message, { size: 20, cls: A.c('slide', d + 0.3) });
-    body += t(W - 40, y, it.date, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('fade', d + 0.4) });
+    body += t(innerX + innerW - 16, y, it.date, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('fade', d + 0.4) });
   });
   return shell({ w: W, h: H, title: 'About', desc: 'git log --graph of what I am building, learning and have shipped.', pal, anim: A, chars, body, css });
 }
