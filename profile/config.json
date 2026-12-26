@@ -46,15 +46,10 @@
     "C++",
     "C#",
     "Java",
-    "TypeScript",
     "JavaScript",
-    "React",
-    "Vite",
-    "Streamlit",
     "Gradio",
     "Qt",
     "FastAPI",
-    "Flask",
     "SQLAlchemy",
     "Pydantic",
     "JWT",
@@ -67,15 +62,12 @@
     "HLSL",
     "PostgreSQL",
     "SQLite",
-    "Supabase",
     "PlatformIO",
     "Arduino",
     "ESP32",
     "Git",
-    "GitHub Actions",
     "pytest",
     "Gradle",
-    "FFmpeg",
     "HTML5",
     "CSS"
   ],
@@ -199,22 +191,17 @@
       "C++",
       "C#",
       "Java",
-      "TypeScript",
-      "JavaScript",
+        "JavaScript",
       "HTML5",
       "CSS"
     ],
     "Frontend & UI": [
-      "React",
-      "Vite",
-      "Streamlit",
-      "Gradio",
+            "Gradio",
       "Qt"
     ],
     "Backend & APIs": [
       "FastAPI",
-      "Flask",
-      "SQLAlchemy",
+        "SQLAlchemy",
       "Pydantic",
       "JWT"
     ],
@@ -231,8 +218,7 @@
     ],
     "Databases": [
       "PostgreSQL",
-      "SQLite",
-      "Supabase"
+      "SQLite"
     ],
     "Embedded": [
       "PlatformIO",
@@ -241,8 +227,7 @@
     ],
     "Tools & CI": [
       "Git",
-      "GitHub Actions",
-      "pytest",
+        "pytest",
       "Gradle",
       "FFmpeg"
     ]
