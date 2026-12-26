@@ -13,7 +13,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects-dark.svg"><img src="assets/projects-light.svg" alt="Projects heading" width="100%" style="vertical-align: top"></picture></p>
 
 <p align="center">
-<a href="https://github.com/Owsper/Vera-showcase"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-1-dark.svg"><img src="assets/project-1-light.svg" alt="Project Vera: Membership, giving, payments and accounting in one platform. verify.py re-counts 33 tables and 80 endpoints from source." width="49.95%" style="vertical-align: top"></picture></a><a href="https://github.com/Owsper/Consul-Formerly-HireMeQuackers"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-2-dark.svg"><img src="assets/project-2-light.svg" alt="Project CONSUL: Local-first job search where every generated sentence has to cite its evidence. 209 tests, no account, no telemetry." width="49.95%" style="vertical-align: top"></picture></a>
+<a href="https://github.com/Owsper/Vera-showcase"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-1-dark.svg"><img src="assets/project-1-light.svg" alt="Project Vera: Membership, giving, payments and accounting in one platform. verify.py re-counts 33 tables and 80 endpoints from source." width="49.95%" style="vertical-align: top"></picture></a><a href="https://github.com/Owsper/Consul-Formerly-HireMeQuackers"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-2-dark.svg"><img src="assets/project-2-light.svg" alt="Project Consul: Local-first job search where every generated sentence has to cite its evidence. 209 tests, no account, no telemetry." width="49.95%" style="vertical-align: top"></picture></a>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/Owsper/Assistive-Object-Classifier"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-5-dark.svg"><img src="assets/project-5-light.svg" alt="Project Assistive Object Classifier: Fifteen household objects, three architectures, ConvNeXt-Tiny chosen. Grad-CAM and SHAP show what the model looks at." width="49.95%" style="vertical-align: top"></picture></a>
+<a href="https://github.com/Owsper/CPU-Scheduling-Sim"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-5-dark.svg"><img src="assets/project-5-light.svg" alt="Project CPU-Scheduling-Sim: A command-line CPU scheduling simulator written in C++. Reads processes from the terminal and prints FCFS schedules with timing and performance metrics." width="49.95%" style="vertical-align: top"></picture></a><a href="https://github.com/Owsper/TeleopClaw"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/project-6-dark.svg"><img src="assets/project-6-light.svg" alt="Project TeleopClaw: Webcam hand teleoperation for YAM arms in MuJoCo. Move hands in 3D, pinch to close claws, record demonstrations, fine-tune Dream-1." width="49.95%" style="vertical-align: top"></picture></a>
 </p>
 
 <p align="center">

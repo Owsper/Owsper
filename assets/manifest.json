@@ -74,7 +74,7 @@
    },
    {
     "name": "project-2",
-    "alt": "Project CONSUL: Local-first job search where every generated sentence has to cite its evidence. 209 tests, no account, no telemetry.",
+    "alt": "Project Consul: Local-first job search where every generated sentence has to cite its evidence. 209 tests, no account, no telemetry.",
     "href": "https://github.com/Owsper/Consul-Formerly-HireMeQuackers"
    }
   ]
@@ -99,8 +99,13 @@
   "items": [
    {
     "name": "project-5",
-    "alt": "Project Assistive Object Classifier: Fifteen household objects, three architectures, ConvNeXt-Tiny chosen. Grad-CAM and SHAP show what the model looks at.",
-    "href": "https://github.com/Owsper/Assistive-Object-Classifier"
+    "alt": "Project CPU-Scheduling-Sim: A command-line CPU scheduling simulator written in C++. Reads processes from the terminal and prints FCFS schedules with timing and performance metrics.",
+    "href": "https://github.com/Owsper/CPU-Scheduling-Sim"
+   },
+   {
+    "name": "project-6",
+    "alt": "Project TeleopClaw: Webcam hand teleoperation for YAM arms in MuJoCo. Move hands in 3D, pinch to close claws, record demonstrations, fine-tune Dream-1.",
+    "href": "https://github.com/Owsper/TeleopClaw"
    }
   ]
  },

@@ -87,6 +87,21 @@ class Anim {
       this.used.set(name, { kind, diag, maxDiag });
       return name;
     }
+    if (kind === 'diagFade') {
+      const diag = extra.diag ?? 0;
+      const maxDiag = extra.maxDiag ?? 4;
+      const name = `diagFade${diag}`;
+      this.used.set(name, { kind, diag, maxDiag });
+      return name;
+    }
+    if (kind === 'popDiag') {
+      const r = extra.r ?? 0;
+      const c = extra.c ?? 0;
+      const maxD = extra.maxD ?? 4;
+      const name = `popDiag_r${r}_c${c}`;
+      this.used.set(name, { kind, r, c, maxD });
+      return name;
+    }
     if (kind === 'barWave') {
       const i = extra.i ?? 0;
       const n = extra.n ?? 27;
@@ -241,6 +256,32 @@ class Anim {
         const exitPct = (exitDelay / T) * 100;
         out += `.${name}{animation:${name} ${T}s ease-in-out infinite;transform-origin:center}`;
         out += `@keyframes ${name}{0%,${entryPct.toFixed(1)}%{opacity:0;transform:scale(.92)} ${(entryPct + 2.14).toFixed(1)}%,${exitPct.toFixed(1)}%{opacity:1;transform:scale(1)} ${(exitPct + 2.14).toFixed(1)}%,100%{opacity:0;transform:scale(.92)}}`;
+        continue;
+      }
+      if (info.kind === 'diagFade') {
+        const { diag, maxDiag } = info;
+        const T = this.T;
+        const entryDur = 0.6;
+        const entryDelay = (diag / maxDiag) * entryDur;
+        const entryPct = (entryDelay / T) * 100;
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite;transform-origin:center}`;
+        out += `@keyframes ${name}{0%,${entryPct.toFixed(1)}%{opacity:0;transform:scale(.92)} ${(entryPct + 2).toFixed(1)}%,92%{opacity:1;transform:scale(1)} 96%,100%{opacity:0;transform:scale(.92)}}`;
+        continue;
+      }
+      if (info.kind === 'popDiag') {
+        const { r, c, maxD } = info;
+        const T = this.T;
+        const diag = r + c;
+        const entryDur = 0.8;
+        const entryDelay = (diag / maxD) * entryDur;
+        const entryPct = (entryDelay / T) * 100;
+        const inPeak = entryPct + 3;
+        const inEnd = entryPct + 7;
+        // exit: top to bottom, row by row, 86% -> 96%
+        const exitStart = 86 + r * 2;
+        const exitEnd = Math.min(96, exitStart + 4);
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite;transform-origin:center}`;
+        out += `@keyframes ${name}{0%,${entryPct.toFixed(1)}%{opacity:0;transform:scale(.3)} ${inPeak.toFixed(1)}%{opacity:.9;transform:scale(1.25)} ${inEnd.toFixed(1)}%{opacity:1;transform:scale(1)} 16%{opacity:1;transform:scale(1.06)} 25%{opacity:1;transform:scale(1)} 34%{opacity:1;transform:scale(1.06)} 43%{opacity:1;transform:scale(1)} 52%{opacity:1;transform:scale(1.06)} 61%{opacity:1;transform:scale(1)} 70%{opacity:1;transform:scale(1.06)} 79%{opacity:1;transform:scale(1)} 84%{opacity:1;transform:scale(1)} ${exitStart.toFixed(1)}%,${exitEnd.toFixed(1)}%{opacity:0;transform:scale(.4)} 100%{opacity:0;transform:scale(.4)}}`;
         continue;
       }
       if (info.kind === 'lineGrow') {
@@ -638,14 +679,14 @@ function project(pal, p, idx, ox = 0) {
   // title
   body += t(72, 42, p.name, { size: 20, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
   // subtitle (url)
-  body += t(32, 66, subtitle, { size: 13, fill: pal.muted, cls: A.c('fade', 0.2) });
+  body += t(32, 82, subtitle, { size: 13, fill: pal.muted, cls: A.c('fade', 0.2) });
   // description
-  wrap(p.description || '', 60).slice(0, 2).forEach((ln, i) => body += t(32, 90 + i * 22, ln, { size: 17, fill: pal.muted, cls: A.c('fade', 0.35 + i * 0.15) }));
+  wrap(p.description || '', 50).slice(0, 2).forEach((ln, i) => body += t(32, 118 + i * 22, ln, { size: 17, fill: pal.muted, cls: A.c('fade', 0.35 + i * 0.15) }));
   // 3x3 grid icon (top-right) with gradient and diagonal wave
   const projShades = shades([l[0], l[4]], 9);
   for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
     const idx = r * 3 + c;
-    body += `<rect x="${W - 52 + c * 9}" y="${20 + r * 9}" width="7" height="7" rx="1" fill="${projShades[idx]}" class="a ${A.c('diagCell', 0, { diag: r + c, maxDiag: 4 })}"/>`;
+    body += `<rect x="${W - 52 + c * 9}" y="${20 + r * 9}" width="7" height="7" rx="1" fill="${projShades[idx]}" class="a ${A.c('popDiag', 0, { r, c, maxD: 4 })}"/>`;
   }
   // bottom-left: language indicator + name
   body += `<rect x="32" y="${H - 40}" width="12" height="12" rx="2" fill="${langColor}" class="a ${A.c('pop', 1.0)}"/>`;
@@ -653,7 +694,7 @@ function project(pal, p, idx, ox = 0) {
   // bottom-right: star icon + count
   const scx = W - 62, scy = H - 32;
   body += `<g class="a ${A.c('fade', 1.1)}"><polygon points="${scx},${scy-9} ${scx+2.5},${scy-3} ${scx+9},${scy-3} ${scx+3.5},${scy+1} ${scx+5.5},${scy+8} ${scx},${scy+4} ${scx-5.5},${scy+8} ${scx-3.5},${scy+1} ${scx-9},${scy-3} ${scx-2.5},${scy-3}" fill="${pal.muted}"/></g>`;
-  body += t(W - 48, H - 28, '0', { size: 18, fill: pal.muted, cls: A.c('fade', 1.1) });
+  body += t(W - 48, H - 25, '0', { size: 18, fill: pal.muted, cls: A.c('fade', 1.1) });
   return shell({ w: W, h: H, ox, canvas: 640, title: `${p.name}: ${p.description}`, desc: `${p.name} (${p.language}); ${p.description}`, pal, anim: A, chars, body, css });
 }
 
