@@ -189,7 +189,7 @@ class Anim {
       if (info.kind === 'popDrop') {
         const { pct, idx } = info;
         const exitStart = 84 + idx * 2;
-        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
         out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.4)} ${(pct + 2).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 3}%,100%{opacity:0;transform:translateY(12px)}}`;
         continue;
       }
@@ -219,7 +219,7 @@ class Anim {
       }
       if (info.kind === 'snakePop') {
         const { order, total } = info;
-        const inStart = order * 4;
+        const inStart = order * 2;
         const inPeak = inStart + 4;
         const inEnd = inStart + 7;
         out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
@@ -234,12 +234,12 @@ class Anim {
       }
       if (info.kind === 'diagCell') {
         const { diag, maxDiag } = info;
-        const entryDur = 1.0, exitDur = 1.0, holdEnd = 10.0;
+        const entryDur = 1.0, exitDur = 1.0, holdEnd = T * 0.7;
         const entryDelay = (diag / maxDiag) * entryDur;
         const exitDelay = holdEnd + ((maxDiag - diag) / maxDiag) * exitDur;
         const entryPct = (entryDelay / T) * 100;
         const exitPct = (exitDelay / T) * 100;
-        out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite;transform-origin:center}`;
         out += `@keyframes ${name}{0%,${entryPct.toFixed(1)}%{opacity:0;transform:scale(.92)} ${(entryPct + 2.14).toFixed(1)}%,${exitPct.toFixed(1)}%{opacity:1;transform:scale(1)} ${(exitPct + 2.14).toFixed(1)}%,100%{opacity:0;transform:scale(.92)}}`;
         continue;
       }
@@ -272,7 +272,7 @@ class Anim {
       }
       if (info.kind === 'bloom') {
         const { inStart, inEnd, outStart } = info;
-        out += `.${name}{animation:${name} 8s ease-in-out infinite}`;
+        out += `.${name}{animation:${name} 8s ease-in-out infinite;transform-origin:center}`;
         out += `@keyframes ${name}{0%,${inStart}%{opacity:0;transform:scale(.25)}${inEnd}%,${outStart}%{opacity:1;transform:scale(1)}${outStart + 4}%,100%{opacity:0;transform:scale(1)}}`;
         continue;
       }
@@ -283,7 +283,7 @@ class Anim {
         continue;
       }
       const { kind, pct } = info;
-      out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+      out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
       if (kind === 'sweep') {
         out += `@keyframes ${name}{0%,${pct}%{fill:${this.sw.lo}}${(pct + 2.5).toFixed(1)}%{fill:${this.sw.hi}}${(pct + 7).toFixed(1)}%,100%{fill:${this.sw.lo}}}`;
         continue;
@@ -629,25 +629,27 @@ function projectsHead(pal) {
 }
 
 function project(pal, p, idx, ox = 0) {
-  const W = 636, H = 240, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const W = 636, H = 260, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const langColor = { 'C++': '#F85149', Python: '#58A6FF', TypeScript: '#3178C6', HLSL: '#AACE60', JavaScript: '#F1E05A', Java: '#B07219', 'C#': '#178600' }[p.language] ?? l[3];
   const subtitle = `github.com/owsper/${(p.url || '').split('/').pop() || p.name}`;
   let body = '';
-  // bookmark/flag icon (top-left)
-  body += `<g class="a ${A.c('fade', 0.15)}"><path d="M32 26 L32 50 L42 42 L52 50 L52 26 Z" fill="${l[4]}"/></g>`;
+  // bookmark icon (top-left)
+  body += `<g class="a ${A.c('fade', 0.15)}"><path d="M32 24 L32 48 L42 40 L52 48 L52 24 Z" fill="${l[4]}"/></g>`;
   // title
-  body += t(60, 44, p.name, { size: 22, bold: true, cls: A.c('slide', 0.2) });
+  body += t(72, 42, p.name, { size: 20, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
   // subtitle (url)
-  body += t(32, 68, subtitle, { size: 16, fill: pal.muted, cls: A.c('fade', 0.3) });
-  // 3x3 grid icon (top-right)
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-    body += `<rect x="${W - 52 + c * 9}" y="${24 + r * 9}" width="6" height="6" rx="1" fill="${l[4]}" class="a ${A.c('fade', 0.25 + (r * 3 + c) * 0.04)}"/>`;
-  }
+  body += t(32, 66, subtitle, { size: 13, fill: pal.muted, cls: A.c('fade', 0.2) });
   // description
-  wrap(p.description || '', 62).slice(0, 2).forEach((ln, i) => body += t(32, 100 + i * 24, ln, { size: 16, fill: pal.muted, cls: A.c('fade', 0.45 + i * 0.15) }));
+  wrap(p.description || '', 60).slice(0, 2).forEach((ln, i) => body += t(32, 90 + i * 22, ln, { size: 17, fill: pal.muted, cls: A.c('fade', 0.35 + i * 0.15) }));
+  // 3x3 grid icon (top-right) with gradient and diagonal wave
+  const projShades = shades([l[0], l[4]], 9);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const idx = r * 3 + c;
+    body += `<rect x="${W - 52 + c * 9}" y="${20 + r * 9}" width="7" height="7" rx="1" fill="${projShades[idx]}" class="a ${A.c('diagCell', 0, { diag: r + c, maxDiag: 4 })}"/>`;
+  }
   // bottom-left: language indicator + name
   body += `<rect x="32" y="${H - 40}" width="12" height="12" rx="2" fill="${langColor}" class="a ${A.c('pop', 1.0)}"/>`;
-  body += t(52, H - 28, p.language, { size: 18, bold: true, cls: A.c('fade', 1.0) });
+  body += t(52, H - 28, p.language, { size: 16, bold: true, cls: A.c('fade', 1.0) });
   // bottom-right: star icon + count
   const scx = W - 62, scy = H - 32;
   body += `<g class="a ${A.c('fade', 1.1)}"><polygon points="${scx},${scy-9} ${scx+2.5},${scy-3} ${scx+9},${scy-3} ${scx+3.5},${scy+1} ${scx+5.5},${scy+8} ${scx},${scy+4} ${scx-5.5},${scy+8} ${scx-3.5},${scy+1} ${scx-9},${scy-3} ${scx-2.5},${scy-3}" fill="${pal.muted}"/></g>`;
