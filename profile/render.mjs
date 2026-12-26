@@ -66,6 +66,14 @@ function shades(levels, n) { // interpolate the 5 stops into n shades
 class Anim {
   constructor(T) { this.T = T; this.sw = { lo: "#000", hi: "#fff" }; this.used = new Map(); }
   c(kind, delay, extra = {}) {
+    if (kind === 'waveCell') {
+      const pct = Math.min(70, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
+      const col = extra.col ?? 0;
+      const row = extra.row ?? 0;
+      const name = `waveCell${col}_${row}_${String(pct).replace('.', '_')}`;
+      this.used.set(name, { kind, pct, col, row });
+      return name;
+    }
     if (kind === 'popDrop') {
       const pct = Math.min(80, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
       const idx = extra.idx ?? 0;
@@ -155,12 +163,19 @@ class Anim {
         const { pct, idx } = info;
         const exitStart = 84 + idx * 2;
         out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
-        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.3)} ${(pct + 2.5).toFixed(1)}%{opacity:1;transform:scale(1.18)} ${(pct + 4.5).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 4}%,100%{opacity:0;transform:translateY(20px)}}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.4)} ${(pct + 2).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 3}%,100%{opacity:0;transform:translateY(12px)}}`;
+        continue;
+      }
+      if (info.kind === 'waveCell') {
+        const { pct, col, row } = info;
+        const exitStart = 78 + col * 0.3 + row * 0.15;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.4)} ${(pct + 3).toFixed(1)}%,${exitStart}%{opacity:1;transform:scale(1)} ${exitStart + 3}%,100%{opacity:0;transform:scale(.4)}}`;
         continue;
       }
       if (info.kind === 'lineGrow') {
         out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:50% 0}`;
-        out += `@keyframes ${name}{0%,4%{opacity:0;transform:scaleY(0)} 30%{opacity:1;transform:scaleY(1)} 88%{opacity:1;transform:scaleY(1)} 96%,100%{opacity:0;transform:scaleY(1)}}`;
+        out += `@keyframes ${name}{0%,4%{opacity:0;transform:scaleY(0)} 15%{opacity:1;transform:scaleY(1)} 88%{opacity:1;transform:scaleY(1)} 96%,100%{opacity:0;transform:scaleY(1)}}`;
         continue;
       }
       if (info.kind === 'wiggleIn') {
@@ -373,10 +388,10 @@ function about(pal) {
   // title row: 2x3 green icon + About + git log --graph (outside inner box) with good padding
   const aboutIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
   for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
-    body += `<rect x="${36 + c * 11}" y="${35 + r * 11}" width="8" height="8" rx="1.5" fill="${aboutIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+    body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${aboutIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
   }
-  body += t(78, 52, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(160, 52, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  body += t(90, 56, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(172, 56, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   // inner terminal box
   body += `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="8" fill="${innerFill}" stroke="${pal.border}"/>`;
   // command prompt inside inner box (with padding)
@@ -404,8 +419,8 @@ function stack(pal) {
   const H = y0 + rows * rowH + 16;
   const stackIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
   let body = '';
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${36 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${stackIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
-  body += t(78, 56, 'Stack', { size: 24, bold: true, cls: A.c('fade', 0.3) }) + t(W - 36, 56, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end', cls: A.c('fade', 0.5) });
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${stackIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(90, 56, 'Stack', { size: 24, bold: true, cls: A.c('fade', 0.3) }) + t(W - 36, 56, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end', cls: A.c('fade', 0.5) });
   let y = y0;
   for (const [grp, items] of Object.entries(groups)) {
     const rowsG = Math.ceil(items.length / per);
@@ -432,9 +447,9 @@ function stats(pal, ox = 0) {
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
   let body = '';
   const iconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${32 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
-  body += t(78, 56, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(160, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(90, 56, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(172, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const bh = 20, bw = 64, base = 348, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
   cols.forEach(([label, v], ci) => {
@@ -447,7 +462,7 @@ function stats(pal, ox = 0) {
 }
 
 function languages(pal, ox = 0) {
-  const W = 636, H = 420, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+    const W = 636, H = 440, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const total = data.languages.reduce((s, x) => s + x.size, 0) || 1;
   let top = data.languages.slice(0, 4).map((x) => ({ name: x.name, pct: (x.size / total) * 100 }));
   const other = 100 - top.reduce((s, x) => s + x.pct, 0); if (other > 0.5) top.push({ name: 'Other', pct: other });
@@ -456,9 +471,9 @@ function languages(pal, ox = 0) {
   const colors = [l[3], mix(pal.muted, pal.card, 0), mix(pal.muted, pal.card, 0.4), mix(pal.muted, pal.card, 0.65), pal.border];
   let body = '';
   const iconShades2 = [l[2], l[3], l[4], l[2], l[1], l[4]];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${32 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades2[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
-  body += t(78, 56, 'Languages', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(232, 56, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades2[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(90, 56, 'Languages', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(244, 56, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const owner = []; sq.forEach((n, i) => { for (let k = 0; k < n; k++) owner.push(i); });
   const p = 32, gx = 32, gy = 80;
@@ -473,24 +488,52 @@ function languages(pal, ox = 0) {
 }
 
 function streak(pal) {
-  const W = 1280, H = 368, A = new Anim(14), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const cal = data.calendar, { best, current } = streaks(cal), pitch = 16, gx = 40, gy = 136;
+  const W = 1280, H = 400, A = new Anim(14), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const cal = data.calendar, { best, current } = streaks(cal), pitch = 16, gx = 56, gy = 160;
+  const contribIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
   let body = '';
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) body += `<rect x="${40 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
-  body += t(72, 56, 'Contributions', { size: 24, bold: true, cls: A.c('fade', 0.3) });
-  body += t(224, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${contribIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(90, 56, 'Contributions', { size: 24, bold: true, cls: A.c('fade', 0.3) });
+  body += t(298, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
   if (sample) body += t(W - 40, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const first = new Date(cal[0].date + 'T00:00:00Z').getUTCDay();
   const lvl = (c) => (c === 0 ? 0 : c < 3 ? 1 : c < 7 ? 2 : 3);
   const pos = (i) => { const k = i + first; return [gx + Math.floor(k / 7) * pitch, gy + (k % 7) * pitch]; };
-  cal.forEach((d, i) => { const [x, y] = pos(i); body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${lvl(d.count)} a ${A.c('pop', 0.2 + Math.floor((i + first) / 7) * 0.02)}"/>`; });
+  // Month labels across top
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const monthStarts = [];
+  for (let i = 0; i < cal.length; i++) {
+    const m = new Date(cal[i].date).getMonth();
+    if (i === 0 || m !== new Date(cal[i-1].date).getMonth()) monthStarts.push({ i, month: m });
+  }
+  monthStarts.forEach(({ i, month }) => {
+    if (month === 0) return; // skip January to avoid overlap
+    const [mx] = pos(i);
+    body += t(mx, gy - 12, monthNames[month], { size: 11, fill: pal.muted, anchor: 'middle' });
+  });
+  // Day labels on left
+  const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  for (const d of [1, 3, 5]) {
+    body += t(gx - 28, gy + d * pitch + 10, dayNames[d], { size: 11, fill: pal.muted });
+  }
+  cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${lvl(d.count)} a ${A.c('pop', 0.2 + col * 0.02 + row * 0.01)}"/>`; });
   const step = Math.min(0.12, 3.6 / Math.max(1, best.len));
   for (let i = best.s; i <= best.e && best.len > 0; i++) { const [x, y] = pos(i); body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l4 a ${A.c('pop', 1.8 + (i - best.s) * step)}"/>`; }
   const sx = 930;
   const stat = (y, label, val, sub, d) => t(sx, y, val, { size: 36, bold: true, fill: label === 'longest streak' ? l[3] : pal.text, cls: A.c('fade', d) }) + t(sx, y + 28, label, { size: 20, bold: true, cls: A.c('fade', d) }) + t(sx, y + 52, sub, { size: 16, fill: pal.muted, cls: A.c('fade', d) });
-  body += stat(100, 'total contributions', String(data.total), `${fmtDate(cal[0].date)} – ${fmtDate(cal[cal.length - 1].date)}`, 1.2);
-  body += stat(196, 'current streak', `${current.len} days`, current.len ? `${fmtDate(cal[current.s].date)} – ${fmtDate(cal[current.e].date)}` : 'no active streak', 1.6);
-  body += stat(292, 'longest streak', `${best.len} days`, best.len ? `${fmtDate(cal[best.s].date)} – ${fmtDate(cal[best.e].date)}` : '–', 2);
+  body += stat(124, 'total contributions', String(data.total), `${fmtDate(cal[0].date)} – ${fmtDate(cal[cal.length - 1].date)}`, 1.2);
+  body += stat(220, 'current streak', `${current.len} days`, current.len ? `${fmtDate(cal[current.s].date)} – ${fmtDate(cal[current.e].date)}` : 'no active streak', 1.6);
+  // Footer: longest streak indicator + Less/More legend + total
+  const footY = gy + 7 * pitch + 16;
+  body += `<rect x="${gx}" y="${footY}" width="12" height="12" rx="2" fill="none" stroke="${l[3]}"/>`;
+  body += t(gx + 18, footY + 10, 'longest streak', { size: 13, fill: pal.muted });
+  const legendX = gx + 200;
+  body += t(legendX, footY + 10, 'Less', { size: 13, fill: pal.muted });
+  const shades5 = [l[0] || pal.border, l[1], l[2], l[3], l[4]];
+  for (let i = 0; i < 5; i++) body += `<rect x="${legendX + 40 + i * 14}" y="${footY}" width="10" height="10" rx="2" fill="${shades5[i]}"/>`;
+  body += t(legendX + 40 + 5 * 14 + 4, footY + 10, 'More', { size: 13, fill: pal.muted });
+  body += t(gx, footY + 32, `${Number(data.total).toLocaleString()} contributions in the last year`, { size: 16, bold: true, fill: pal.text });
+  body += stat(316, 'longest streak', `${best.len} days`, best.len ? `${fmtDate(cal[best.s].date)} – ${fmtDate(cal[best.e].date)}` : '–', 2);
   const H2 = H;
   return shell({ w: W, h: H2, title: 'Contributions', desc: `${data.total} contributions in the last year, current streak ${current.len} days, longest streak ${best.len} days.`, pal, anim: A, chars, body, css });
 }
@@ -501,10 +544,10 @@ function projectsHead(pal) {
   let body = '';
   // left icon: 2x3 grid of small green squares
   for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    body += `<rect x="${40 + c * 12}" y="${24 + r * 12}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.2 + (r * 2 + c) * 0.08)}"/>`;
+    body += `<rect x="${40 + c * 12}" y="${30 + r * 12}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.2 + (r * 2 + c) * 0.08)}"/>`;
   }
-  body += t(72, 60, 'Projects', { size: 28, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
-  body += t(232, 60, 'click a card to open it', { size: 20, fill: pal.muted, cls: A.c('fade', 0.5) });
+  body += t(84, 60, 'Projects', { size: 28, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
+  body += t(244, 60, 'click a card to open it', { size: 20, fill: pal.muted, cls: A.c('fade', 0.5) });
   // right progress bar: 27 squares fading dim -> bright
   const sq = 10, pitch = 12, count = 27, barW = count * pitch, startX = W - 40 - barW, y0 = 43;
   for (let i = 0; i < count; i++) {
