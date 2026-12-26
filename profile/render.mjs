@@ -156,7 +156,7 @@ class Anim {
         const { pct, idx } = info;
         const exitStart = 84 + idx * 2;
         out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
-        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:translateX(-18px)} ${(pct + 4.5).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 4}%,100%{opacity:0;transform:translateY(20px)}}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:translateY(-10px)} ${(pct + 3.5).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 4}%,100%{opacity:0;transform:translateY(16px)}}`;
         continue;
       }
       if (info.kind === 'popDrop') {
@@ -441,7 +441,7 @@ function stack(pal) {
 }
 
 function stats(pal, ox = 0) {
-  const W = 636, H = 420, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const W = 636, H = 448, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const commitsVal = (data.commits == null) ? data.total : data.commits;
   const commitsLabel = (data.commits == null) ? 'contrib.' : 'commits';
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
@@ -451,18 +451,18 @@ function stats(pal, ox = 0) {
   body += t(90, 56, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
   body += t(172, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
-  const bh = 20, bw = 64, base = 348, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
+  const bh = 20, bw = 64, base = 324, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
   cols.forEach(([label, v], ci) => {
     const n = v > 0 ? clamp(Math.ceil(Math.log2(v + 1)) + 1, 1, 9) : 0, x = 32 + ci * colW + (colW - bw) / 2;
     for (let k = 0; k < n; k++) body += `<rect x="${x}" y="${base - (k + 1) * (bh + 4)}" width="${bw}" height="${bh}" rx="3" ${ci === lead ? `class="l3 ` : `fill="${pal.muted}" fill-opacity=".35" class="`}${A.c('drop', 0.3 + ci * 0.35 + k * 0.1)}"/>`;
-    body += t(x + bw / 2, base - n * (bh + 4) - 12, String(v), { size: 28, bold: true, anchor: 'middle', cls: A.c('fade', 0.3 + ci * 0.35 + n * 0.1 + 0.2) });
+    body += t(x + bw / 2, base - n * (bh + 4) - 4, String(v), { size: 28, bold: true, anchor: 'middle', cls: A.c('fade', 0.3 + ci * 0.35 + n * 0.1 + 0.2) });
     body += t(x + bw / 2, base + 36, label, { size: 20, fill: pal.muted, anchor: 'middle', cls: A.c('fade', 0.6 + ci * 0.2) });
   });
   return shell({ w: W, h: H, ox, canvas: 640, title: 'Stats', desc: `Contributions ${commitsVal}, pull requests ${data.prs}, issues ${data.issues}, stars ${data.stars}, repositories ${data.repos}, followers ${data.followers}.`, pal, anim: A, chars, body, css });
 }
 
 function languages(pal, ox = 0) {
-    const W = 636, H = 440, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+    const W = 636, H = 448, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const total = data.languages.reduce((s, x) => s + x.size, 0) || 1;
   let top = data.languages.slice(0, 4).map((x) => ({ name: x.name, pct: (x.size / total) * 100 }));
   const other = 100 - top.reduce((s, x) => s + x.pct, 0); if (other > 0.5) top.push({ name: 'Other', pct: other });
@@ -476,11 +476,11 @@ function languages(pal, ox = 0) {
   body += t(244, 56, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const owner = []; sq.forEach((n, i) => { for (let k = 0; k < n; k++) owner.push(i); });
-  const p = 32, gx = 32, gy = 80;
+  const p = 32, gx = 32, gy = 108;
   owner.forEach((o, i) => body += `<rect x="${gx + (i % 10) * p}" y="${gy + Math.floor(i / 10) * p}" width="28" height="28" rx="4" fill="${colors[o]}" class="a ${A.c('pop', 0.2 + i * 0.04)}"/>`);
   const lx = 384;
   top.forEach((x, i) => {
-    const y = 120 + i * 56, d = 0.6 + i * 0.5;
+    const y = 110 + i * 56, d = 0.6 + i * 0.5;
     body += `<rect x="${lx}" y="${y - 14}" width="16" height="16" rx="3" fill="${colors[i]}" class="${A.c('fade', d)}"/>` + t(lx + 28, y, x.name, { size: 20, bold: true, cls: A.c('fade', d) }) + t(lx + 28, y + 24, `${x.pct.toFixed(1)}%`, { size: 16, fill: pal.muted, cls: A.c('fade', d) });
   });
   body += t(32, H - 16, '1 square = 1% of code', { size: 16, fill: pal.muted });
@@ -516,7 +516,7 @@ function streak(pal) {
   for (const d of [1, 3, 5]) {
     body += t(gx - 28, gy + d * pitch + 10, dayNames[d], { size: 11, fill: pal.muted });
   }
-  cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${lvl(d.count)} a ${A.c('pop', 0.2 + col * 0.02 + row * 0.01)}"/>`; });
+  cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${lvl(d.count)} a ${A.c('fade', 0.2 + col * 0.02 + row * 0.01)}"/>`; });
   const step = Math.min(0.12, 3.6 / Math.max(1, best.len));
   for (let i = best.s; i <= best.e && best.len > 0; i++) { const [x, y] = pos(i); body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l4 a ${A.c('pop', 1.8 + (i - best.s) * step)}"/>`; }
   const sx = 930;
@@ -621,7 +621,7 @@ for (const [name, fn, alt] of jobs) for (const mode of ['light', 'dark']) {
 
 // ---------- README ----------
 const pic = (name, alt, width, href) => {
-  const img = `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/${name}-dark.svg"><img src="assets/${name}-light.svg" alt="${esc(alt)}" width="${width}"></picture>`;
+  const img = `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/${name}-dark.svg"><img src="assets/${name}-light.svg" alt="${esc(alt)}" width="${width}" style="vertical-align: top"></picture>`;
   return href ? `<a href="${esc(href)}">${img}</a>` : img;
 };
 const get = (n) => jobs.find((j) => j[0] === n);
