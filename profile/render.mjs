@@ -66,6 +66,30 @@ function shades(levels, n) { // interpolate the 5 stops into n shades
 class Anim {
   constructor(T) { this.T = T; this.sw = { lo: "#000", hi: "#fff" }; this.used = new Map(); }
   c(kind, delay, extra = {}) {
+    if (kind === 'popDrop') {
+      const pct = Math.min(80, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
+      const idx = extra.idx ?? 0;
+      const name = `popDrop${idx}_${String(pct).replace('.', '_')}`;
+      this.used.set(name, { kind, pct, idx });
+      return name;
+    }
+    if (kind === 'lineGrow') {
+      const name = 'lineGrow';
+      this.used.set(name, { kind });
+      return name;
+    }
+    if (kind === 'dropExit') {
+      const pct = Math.min(80, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
+      const idx = extra.idx ?? 0;
+      const name = `dropExit${idx}_${String(pct).replace('.', '_')}`;
+      this.used.set(name, { kind, pct, idx });
+      return name;
+    }
+    if (kind === 'wiggleIn') {
+      const name = 'wiggleIn';
+      this.used.set(name, { kind });
+      return name;
+    }
     if (kind === 'rolePop') {
       const name = 'rolePop';
       this.used.set(name, { kind });
@@ -120,6 +144,30 @@ class Anim {
     let out = '';
     for (const [name, info] of this.used) {
       const T = this.T;
+      if (info.kind === 'dropExit') {
+        const { pct, idx } = info;
+        const exitStart = 84 + idx * 2;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:translateX(-18px)} ${(pct + 4.5).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 4}%,100%{opacity:0;transform:translateY(20px)}}`;
+        continue;
+      }
+      if (info.kind === 'popDrop') {
+        const { pct, idx } = info;
+        const exitStart = 84 + idx * 2;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.3)} ${(pct + 2.5).toFixed(1)}%{opacity:1;transform:scale(1.18)} ${(pct + 4.5).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 4}%,100%{opacity:0;transform:translateY(20px)}}`;
+        continue;
+      }
+      if (info.kind === 'lineGrow') {
+        out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:50% 0}`;
+        out += `@keyframes ${name}{0%,4%{opacity:0;transform:scaleY(0)} 30%{opacity:1;transform:scaleY(1)} 88%{opacity:1;transform:scaleY(1)} 96%,100%{opacity:0;transform:scaleY(1)}}`;
+        continue;
+      }
+      if (info.kind === 'wiggleIn') {
+        out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
+        out += `@keyframes ${name}{0%,3%{opacity:0;transform:translateX(-12px) rotate(-1.5deg)} 15%{opacity:.5;transform:translateX(-6px) rotate(1deg)} 30%{opacity:.85;transform:translateX(-2px) rotate(-.5deg)} 40%,88%{opacity:1;transform:translateX(0) rotate(0)} 100%{opacity:0;transform:translateX(0) translateY(6px)}}`;
+        continue;
+      }
       if (info.kind === 'rolePop') {
         out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
         out += `@keyframes ${name}{0%,10%{opacity:0;transform:translateY(6px) scale(.92)} 15%,80%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(6px) scale(1)}}`;
@@ -316,9 +364,9 @@ function header(pal) {
 
 function about(pal) {
   const W = 1280, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const items = cfg.about, rowH = 56;
-  const innerX = 32, innerY = 80, innerW = W - 64, innerH = 40 + (items.length - 1) * rowH + 44;
-  const y0 = innerY + 56;
+  const items = cfg.about, rowH = 64;
+  const innerX = 32, innerY = 80, innerW = W - 64, innerH = 56 + (items.length - 1) * rowH + 56;
+  const y0 = innerY + 80;
   const H = innerY + innerH + 24;
   const innerFill = pal.card;
   let body = '';
@@ -330,19 +378,18 @@ function about(pal) {
   body += t(156, 52, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   // inner terminal box
   body += `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="8" fill="${innerFill}" stroke="${pal.border}"/>`;
-  // command prompt inside inner box
-  body += t(innerX + 16, innerY + 28, '$ git log --graph --oneline --decorate', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
-  body += `<rect x="${innerX + 16}" y="${innerY + 40}" width="${innerW - 32}" height="1" fill="${pal.border}"/>`;
+  // command prompt inside inner box (with padding)
+  body += t(innerX + 24, innerY + 32, '$ git log --graph --oneline --decorate', { size: 20, fill: pal.muted, cls: `a ${A.c('wiggleIn')}` });
   // vertical green line inside inner box
-  body += `<rect x="${innerX + 30}" y="${y0 - 12}" width="4" height="${(items.length - 1) * rowH + 24}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
+  body += `<rect x="${innerX + 30}" y="${y0 - 7}" width="4" height="${(items.length - 1) * rowH}" rx="2" class="l2 g ${A.c('lineGrow')}"/>`;
   items.forEach((it, i) => {
     const y = y0 + i * rowH, d = 0.5 + i * 0.5, head = i === 0;
-    body += `<rect x="${innerX + 24}" y="${y - 6}" width="12" height="12" rx="2" class="${head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
-    body += t(innerX + 52, y, hash7(it.message), { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) });
-    let x = innerX + 52 + 7 * 12 + 12;
-    if (head) { body += t(x, y, '(HEAD -> main)', { size: 20, fill: l[4], bold: true, cls: A.c('fade', d + 0.2) }); x += 15 * 12 + 16; }
-    body += t(x, y, it.message, { size: 20, cls: A.c('slide', d + 0.3) });
-    body += t(innerX + innerW - 16, y, it.date, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('fade', d + 0.4) });
+    body += `<rect x="${innerX + 26}" y="${y - 13}" width="12" height="12" rx="4" class="${head ? 'l4' : 'l3'} a ${A.c('popDrop', d, { idx: i })}"/>`;
+    body += t(innerX + 56, y, hash7(it.message), { size: 20, fill: l[3], bold: true, cls: A.c('dropExit', d + 0.15, { idx: i }) });
+    let x = innerX + 56 + 7 * 12 + 12;
+    if (head) { body += t(x, y, '(HEAD -> main)', { size: 20, fill: l[4], bold: true, cls: A.c('dropExit', d + 0.2, { idx: i }) }); x += 15 * 12 + 16; }
+    body += t(x, y, it.message, { size: 20, cls: A.c('dropExit', d + 0.3, { idx: i }) });
+    body += t(innerX + innerW - 24, y, it.date, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('dropExit', d + 0.4, { idx: i }) });
   });
   return shell({ w: W, h: H, title: 'About', desc: 'git log --graph of what I am building, learning and have shipped.', pal, anim: A, chars, body, css });
 }
