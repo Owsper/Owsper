@@ -74,6 +74,13 @@ class Anim {
       this.used.set(name, { kind, pct, col, row });
       return name;
     }
+    if (kind === 'diagCell') {
+      const diag = extra.diag ?? 0;
+      const maxDiag = extra.maxDiag ?? 58;
+      const name = `diagCell${diag}`;
+      this.used.set(name, { kind, diag, maxDiag });
+      return name;
+    }
     if (kind === 'popDrop') {
       const pct = Math.min(80, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
       const idx = extra.idx ?? 0;
@@ -166,11 +173,29 @@ class Anim {
         out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.4)} ${(pct + 2).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 3}%,100%{opacity:0;transform:translateY(12px)}}`;
         continue;
       }
+      if (info.kind === 'diagIn') {
+        const { pct } = info;
+        const exitStart = Math.min(92, pct + 45);
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:translateY(-6px)} ${(pct + 3).toFixed(1)}%,${exitStart}%{opacity:1;transform:none} ${exitStart + 3}%,100%{opacity:0;transform:translateY(6px)}}`;
+        continue;
+      }
       if (info.kind === 'waveCell') {
         const { pct, col, row } = info;
         const exitStart = 78 + col * 0.3 + row * 0.15;
         out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
         out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.4)} ${(pct + 3).toFixed(1)}%,${exitStart}%{opacity:1;transform:scale(1)} ${exitStart + 3}%,100%{opacity:0;transform:scale(.4)}}`;
+        continue;
+      }
+      if (info.kind === 'diagCell') {
+        const { diag, maxDiag } = info;
+        const entryDur = 1.0, exitDur = 1.0, holdEnd = 10.0;
+        const entryDelay = (diag / maxDiag) * entryDur;
+        const exitDelay = holdEnd + ((maxDiag - diag) / maxDiag) * exitDur;
+        const entryPct = (entryDelay / T) * 100;
+        const exitPct = (exitDelay / T) * 100;
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
+        out += `@keyframes ${name}{0%,${entryPct.toFixed(1)}%{opacity:0;transform:scale(.92)} ${(entryPct + 2.14).toFixed(1)}%,${exitPct.toFixed(1)}%{opacity:1;transform:scale(1)} ${(exitPct + 2.14).toFixed(1)}%,100%{opacity:0;transform:scale(.92)}}`;
         continue;
       }
       if (info.kind === 'lineGrow') {
@@ -516,9 +541,7 @@ function streak(pal) {
   for (const d of [1, 3, 5]) {
     body += t(gx - 28, gy + d * pitch + 10, dayNames[d], { size: 11, fill: pal.muted });
   }
-  cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${lvl(d.count)} a ${A.c('fade', 0.2 + col * 0.02 + row * 0.01)}"/>`; });
-  const step = Math.min(0.12, 3.6 / Math.max(1, best.len));
-  for (let i = best.s; i <= best.e && best.len > 0; i++) { const [x, y] = pos(i); body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l4 a ${A.c('pop', 1.8 + (i - best.s) * step)}"/>`; }
+  cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; const inBest = best.len > 0 && i >= best.s && i <= best.e; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${inBest ? 4 : lvl(d.count)} a ${A.c('diagCell', 0, { diag: col + row, maxDiag: 52 + 6 })}"/>`; });
   const sx = 930;
   const stat = (y, label, val, sub, d) => t(sx, y, val, { size: 36, bold: true, fill: label === 'longest streak' ? l[3] : pal.text, cls: A.c('fade', d) }) + t(sx, y + 28, label, { size: 20, bold: true, cls: A.c('fade', d) }) + t(sx, y + 52, sub, { size: 16, fill: pal.muted, cls: A.c('fade', d) });
   body += stat(124, 'total contributions', String(data.total), `${fmtDate(cal[0].date)} – ${fmtDate(cal[cal.length - 1].date)}`, 1.2);
