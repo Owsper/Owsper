@@ -128,15 +128,5 @@
     "href": "https://huggingface.co/spaces/owsper/assistive-object-classifier"
    }
   ]
- },
- {
-  "width": "100%",
-  "items": [
-   {
-    "name": "footer",
-    "alt": "Footer: git push origin main, everything up-to-date",
-    "href": null
-   }
-  ]
  }
 ]

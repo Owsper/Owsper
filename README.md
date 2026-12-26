@@ -27,5 +27,3 @@
 <p align="center">
 <a href="https://github.com/Owsper"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-1-dark.svg"><img src="assets/link-1-light.svg" alt="GitHub link" width="33.28%" style="vertical-align: top"></picture></a><a href="https://github.com/Owsper?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-2-dark.svg"><img src="assets/link-2-light.svg" alt="Repositories link" width="33.28%" style="vertical-align: top"></picture></a><a href="https://huggingface.co/spaces/owsper/assistive-object-classifier"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-3-dark.svg"><img src="assets/link-3-light.svg" alt="Live demo link" width="33.28%" style="vertical-align: top"></picture></a>
 </p>
-
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/footer-dark.svg"><img src="assets/footer-light.svg" alt="Footer: git push origin main, everything up-to-date" width="100%" style="vertical-align: top"></picture></p>

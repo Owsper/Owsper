@@ -180,6 +180,12 @@
     }
   },
   "fact": "13 public repositories · 1,710 contributions in the last year",
+  "languages": [
+    "Python",
+    "C",
+    "C++",
+    "C#"
+  ],
   "stack_groups": {
     "Languages": [
       "Python",
@@ -187,8 +193,7 @@
       "C#",
       "Java",
       "JavaScript",
-      "HTML5",
-      "CSS"
+      "C"
     ],
     "Frontend & UI": [
       "Gradio",

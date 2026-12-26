@@ -94,6 +94,12 @@ class Anim {
       this.used.set(name, { kind, diag, maxDiag });
       return name;
     }
+    if (kind === 'popTile') {
+      const idx = extra.idx ?? 0;
+      const name = `popTile${idx}`;
+      this.used.set(name, { kind, idx });
+      return name;
+    }
     if (kind === 'popDiag') {
       const r = extra.r ?? 0;
       const c = extra.c ?? 0;
@@ -266,6 +272,19 @@ class Anim {
         const entryPct = (entryDelay / T) * 100;
         out += `.${name}{animation:${name} ${T}s ease-in-out infinite;transform-origin:center}`;
         out += `@keyframes ${name}{0%,${entryPct.toFixed(1)}%{opacity:0;transform:scale(.92)} ${(entryPct + 2).toFixed(1)}%,92%{opacity:1;transform:scale(1)} 96%,100%{opacity:0;transform:scale(.92)}}`;
+        continue;
+      }
+      if (info.kind === 'popTile') {
+        const { idx } = info;
+        const T = this.T;
+        const delay = 0.15 + idx * 0.08;
+        const pct = (delay / T) * 100;
+        const inPeak = pct + 4;
+        const inEnd = pct + 8;
+        const exitStart = 86 + (idx % 9) * 0.5;
+        const exitEnd = Math.min(96, exitStart + 3);
+        out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
+        out += `@keyframes ${name}{0%,${pct.toFixed(1)}%{opacity:0;transform:scale(.3) translateY(12px) rotate(-4deg)} ${inPeak.toFixed(1)}%{opacity:1;transform:scale(1.15) translateY(-4px) rotate(2deg)} ${inEnd.toFixed(1)}%,84%{opacity:1;transform:scale(1) translateY(0) rotate(0deg)} ${exitStart.toFixed(1)}%,${exitEnd.toFixed(1)}%{opacity:0;transform:scale(.7) translateY(8px) rotate(0deg)} 100%{opacity:0;transform:scale(.7) translateY(8px) rotate(0deg)}}`;
         continue;
       }
       if (info.kind === 'popDiag') {
@@ -524,7 +543,7 @@ function about(pal) {
 function stack(pal) {
   const W = 1280, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const groups = cfg.stack_groups || { 'Tools': cfg.stack };
-  const tileW = 112, tileH = 84, gap = 8, per = 9, y0 = 84, rowH = tileH + 10;
+  const tileW = 112, tileH = 84, gap = 12, per = 9, y0 = 90, rowH = tileH + 16;
   const totalTools = Object.values(groups).reduce((a, b) => a + b.length, 0);
   const rows = Object.values(groups).reduce((a, g) => a + Math.ceil(g.length / per), 0);
   const H = y0 + rows * rowH + 16;
@@ -538,10 +557,10 @@ function stack(pal) {
     body += t(36, y + tileH / 2 + 4, grp.toUpperCase(), { size: 13, bold: true, fill: pal.muted });
     for (let i = 0; i < items.length; i++) {
       const r = Math.floor(i / per), c = i % per;
-      const x = 190 + c * (tileW + gap);
+      const x = 200 + c * (tileW + gap);
       const yy = y + r * rowH;
       const name = items[i];
-      body += `<g class="a ${A.c('flip', 0.15 + (i * 0.08))}"><rect x="${x}" y="${yy}" width="${tileW}" height="${tileH}" rx="6" class="l0"/><rect x="${x + 0.5}" y="${yy + 0.5}" width="${tileW - 1}" height="${tileH - 1}" rx="6" fill="none" stroke="${pal.border}"/>`
+      body += `<g class="a ${A.c('popTile', 0, { idx: i })}"><rect x="${x}" y="${yy}" width="${tileW}" height="${tileH}" rx="6" class="l0"/><rect x="${x + 0.5}" y="${yy + 0.5}" width="${tileW - 1}" height="${tileH - 1}" rx="6" fill="none" stroke="${pal.border}"/>`
         + icon(name, x + tileW / 2 - 14, yy + 10, 28, l[3])
         + t(x + tileW / 2, yy + 62, name, { size: 12, anchor: 'middle', bold: true })
         + '</g>';
@@ -552,7 +571,7 @@ function stack(pal) {
 }
 
 function stats(pal, ox = 0) {
-  const W = 636, H = 448, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const W = 636, H = 480, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const commitsVal = (data.commits == null) ? data.total : data.commits;
   const commitsLabel = (data.commits == null) ? 'contrib.' : 'commits';
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
@@ -562,7 +581,7 @@ function stats(pal, ox = 0) {
   body += t(90, 56, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
   body += t(172, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
-  const bh = 20, bw = 64, base = 324, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
+  const bh = 20, bw = 64, base = 360, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
   cols.forEach(([label, v], ci) => {
     const n = v > 0 ? clamp(Math.ceil(Math.log2(v + 1)) + 1, 1, 9) : 0, x = 32 + ci * colW + (colW - bw) / 2;
     for (let k = 0; k < n; k++) body += `<rect x="${x}" y="${base - (k + 1) * (bh + 4)}" width="${bw}" height="${bh}" rx="3" ${ci === lead ? `class="l3 ` : `fill="${pal.muted}" fill-opacity=".35" class="`}${A.c('drop', 0.3 + ci * 0.35 + k * 0.1)}"/>`;
@@ -573,9 +592,11 @@ function stats(pal, ox = 0) {
 }
 
 function languages(pal, ox = 0) {
-    const W = 636, H = 448, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const total = data.languages.reduce((s, x) => s + x.size, 0) || 1;
-  let top = data.languages.slice(0, 4).map((x) => ({ name: x.name, pct: (x.size / total) * 100 }));
+    const W = 636, H = 480, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const allowed = (cfg.languages || ['Python', 'C', 'C++', 'C#']).map((x) => x.toLowerCase());
+  const filtered = data.languages.filter((x) => allowed.includes(x.name.toLowerCase()));
+  const total = filtered.reduce((s, x) => s + x.size, 0) || 1;
+  let top = filtered.map((x) => ({ name: x.name, pct: (x.size / total) * 100 }));
   const other = 100 - top.reduce((s, x) => s + x.pct, 0); if (other > 0.5) top.push({ name: 'Other', pct: other });
   const sq = top.map((x) => Math.floor(x.pct)); let rem = 100 - sq.reduce((a, b) => a + b, 0);
   top.map((x, i) => [x.pct - Math.floor(x.pct), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rem-- > 0) sq[i]++; });
@@ -587,14 +608,14 @@ function languages(pal, ox = 0) {
   body += t(244, 56, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const owner = []; sq.forEach((n, i) => { for (let k = 0; k < n; k++) owner.push(i); });
-  const p = 32, gx = 32, gy = 108;
+  const p = 34, gx = 32, gy = 104;
   owner.forEach((o, i) => body += `<rect x="${gx + (i % 10) * p}" y="${gy + Math.floor(i / 10) * p}" width="28" height="28" rx="4" fill="${colors[o]}" class="a ${A.c('pop', 0.2 + i * 0.04)}"/>`);
   const lx = 384;
   top.forEach((x, i) => {
     const y = 110 + i * 56, d = 0.6 + i * 0.5;
     body += `<rect x="${lx}" y="${y - 14}" width="16" height="16" rx="3" fill="${colors[i]}" class="${A.c('fade', d)}"/>` + t(lx + 28, y, x.name, { size: 20, bold: true, cls: A.c('fade', d) }) + t(lx + 28, y + 24, `${x.pct.toFixed(1)}%`, { size: 16, fill: pal.muted, cls: A.c('fade', d) });
   });
-  body += t(32, H - 16, '1 square = 1% of code', { size: 16, fill: pal.muted });
+  body += t(32, H - 24, '1 square = 1% of code', { size: 16, fill: pal.muted });
   return shell({ w: W, h: H, ox, canvas: 640, title: 'Languages', desc: 'Language share: ' + top.map((x) => `${x.name} ${x.pct.toFixed(0)}%`).join(', '), pal, anim: A, chars, body, css });
 }
 
@@ -629,11 +650,11 @@ function streak(pal) {
   }
   cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; const inBest = best.len > 0 && i >= best.s && i <= best.e; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${inBest ? 4 : lvl(d.count)} a ${A.c('diagCell', 0, { diag: col + row, maxDiag: 52 + 6 })}"/>`; });
   const sx = 930;
-  const stat = (y, label, val, sub, d) => t(sx, y, val, { size: 36, bold: true, fill: label === 'longest streak' ? l[3] : pal.text, cls: A.c('fade', d) }) + t(sx, y + 28, label, { size: 20, bold: true, cls: A.c('fade', d) }) + t(sx, y + 52, sub, { size: 16, fill: pal.muted, cls: A.c('fade', d) });
-  body += stat(124, 'total contributions', String(data.total), `${fmtDate(cal[0].date)} – ${fmtDate(cal[cal.length - 1].date)}`, 1.2);
-  body += stat(220, 'current streak', `${current.len} days`, current.len ? `${fmtDate(cal[current.s].date)} – ${fmtDate(cal[current.e].date)}` : 'no active streak', 1.6);
+  const stat = (y, label, val, sub, d) => t(sx, y, val, { size: 32, bold: true, fill: label === 'longest streak' ? l[3] : pal.text, cls: A.c('fade', d) }) + t(sx, y + 24, label, { size: 18, bold: true, cls: A.c('fade', d) }) + t(sx, y + 44, sub, { size: 14, fill: pal.muted, cls: A.c('fade', d) });
+  body += stat(110, 'total contributions', String(data.total), `${fmtDate(cal[0].date)} – ${fmtDate(cal[cal.length - 1].date)}`, 1.1);
+  body += stat(210, 'current streak', `${current.len} days`, current.len ? `${fmtDate(cal[current.s].date)} – ${fmtDate(cal[current.e].date)}` : 'no active streak', 1.4);
   // Footer: longest streak indicator + Less/More legend + total
-  const footY = gy + 7 * pitch + 16;
+  const footY = gy + 7 * pitch + 24;
   body += `<rect x="${gx}" y="${footY}" width="12" height="12" rx="2" fill="none" stroke="${l[3]}"/>`;
   body += t(gx + 18, footY + 10, 'longest streak', { size: 13, fill: pal.muted });
   const legendX = gx + 200;
@@ -641,8 +662,8 @@ function streak(pal) {
   const shades5 = [l[0] || pal.border, l[1], l[2], l[3], l[4]];
   for (let i = 0; i < 5; i++) body += `<rect x="${legendX + 40 + i * 14}" y="${footY}" width="10" height="10" rx="2" fill="${shades5[i]}"/>`;
   body += t(legendX + 40 + 5 * 14 + 4, footY + 10, 'More', { size: 13, fill: pal.muted });
-  body += t(gx, footY + 32, `${Number(data.total).toLocaleString()} contributions in the last year`, { size: 16, bold: true, fill: pal.text });
-  body += stat(316, 'longest streak', `${best.len} days`, best.len ? `${fmtDate(cal[best.s].date)} – ${fmtDate(cal[best.e].date)}` : '–', 2);
+  body += t(gx, footY + 32, `${Number(data.total).toLocaleString()} contributions in the last year`, { size: 16, fill: pal.text });
+  body += stat(310, 'longest streak', `${best.len} days`, best.len ? `${fmtDate(cal[best.s].date)} – ${fmtDate(cal[best.e].date)}` : '–', 1.8);
   const H2 = H;
   return shell({ w: W, h: H2, title: 'Contributions', desc: `${data.total} contributions in the last year, current streak ${current.len} days, longest streak ${best.len} days.`, pal, anim: A, chars, body, css });
 }
@@ -705,17 +726,8 @@ function linkBtn(pal, k, i) {
   return shell({ w: W, h: H, ox, canvas: 320, title: k.label, desc: `Link to ${k.label}.`, pal, anim: A, chars, body, css });
 }
 
-function footer(pal) {
-  const W = 1280, H = 164, A = new Anim(12), { chars, t, typed } = textKit(pal), { l, css } = levelCss(pal);
-  let body = t(40, 60, '$ git push origin main', { size: 28, bold: true, cls: A.c('fade', 0.3) });
-  const n = 48; body += t(40, 100, 'Writing objects:', { size: 20, fill: pal.muted, cls: A.c('fade', 1.8) });
-  for (let i = 0; i < n; i++) body += `<rect x="${264 + i * 16}" y="${88}" width="12" height="12" rx="2" class="l${i < n - 1 ? 3 : 4} ${A.c('pop', 1.9 + i * 0.05)} a"/>`;
-  body += t(40, 136, 'Everything up-to-date', { size: 24, bold: true, fill: l[3], cls: A.c('fade', 4.6) });
-  return shell({ w: W, h: H, title: 'Footer', desc: 'git push origin main: everything up-to-date.', pal, anim: A, chars, body, css });
-}
-
 // ---------- build ----------
-const jobs = [
+  const jobs = [
   ['header', header, 'Header: pixel portrait and name on a contribution grid'],
   ['about', about, 'About: git log graph of what I am building and learning'],
   ['stack', stack, 'Tech stack tiles'],
@@ -725,7 +737,6 @@ const jobs = [
   ['projects', projectsHead, 'Projects heading'],
   ...cfg.projects.map((p, i) => [`project-${i + 1}`, (pal) => project(pal, p, i, i % 2 ? 4 : 0), `Project ${p.name}: ${p.description}`, p.url]),
   ...cfg.links.map((k, i) => [`link-${i + 1}`, (pal) => linkBtn(pal, k, i), `${k.label} link`, k.url]),
-  ['footer', footer, 'Footer: git push origin main, everything up-to-date'],
 ];
 const sizes = {};
 for (const [name, fn, alt] of jobs) for (const mode of ['light', 'dark']) {
@@ -746,7 +757,7 @@ const linkNames = cfg.links.map((_, i) => `link-${i + 1}`);
 const linkWidth = (100 / Math.max(1, linkNames.length) - 0.05).toFixed(2) + '%';
 const blocks = [
   [['header'], '100%'], [['about'], '100%'], [['stats', 'languages'], '49.95%'], [['stack'], '100%'], [['streak'], '100%'], [['projects'], '100%'],
-  ...projNames.reduce((a, n, i) => (i % 2 ? a : [...a, [projNames.slice(i, i + 2), '49.95%']]), []), [linkNames, linkWidth], [['footer'], '100%'],
+  ...projNames.reduce((a, n, i) => (i % 2 ? a : [...a, [projNames.slice(i, i + 2), '49.95%']]), []), [linkNames, linkWidth],
 ];
 const readme = blocks.map(([n, w]) => row(n, w)).join('\n\n') + '\n';
 await writeFile(path.join(root, 'README.md'), readme);
