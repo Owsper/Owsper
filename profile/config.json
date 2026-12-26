@@ -1,7 +1,7 @@
 {
   "username": "Owsper",
   "name": "OWSPER",
-  "role": "software \u00b7 firmware \u00b7 systems",
+  "role": "software · firmware · systems",
   "location": null,
   "photo": {
     "file": "profile/photo.jpg",
@@ -13,11 +13,11 @@
   },
   "about": [
     {
-      "message": "Alpine: AI interview coach \u00e2\u20ac\u201d React 19, Vite 8, FastAPI",
+      "message": "Alpine: AI interview coach â€” React 19, Vite 8, FastAPI",
       "date": "Nov 2026"
     },
     {
-      "message": "Vera: church platform \u00e2\u20ac\u201d 33 tables, 80 endpoints, verify.py",
+      "message": "Vera: church platform â€” 33 tables, 80 endpoints, verify.py",
       "date": "Dec 2026"
     },
     {
@@ -184,24 +184,24 @@
       ]
     }
   },
-  "fact": "13 public repositories \u00b7 1,710 contributions in the last year",
+  "fact": "13 public repositories · 1,710 contributions in the last year",
   "stack_groups": {
     "Languages": [
       "Python",
       "C++",
       "C#",
       "Java",
-        "JavaScript",
+      "JavaScript",
       "HTML5",
       "CSS"
     ],
     "Frontend & UI": [
-            "Gradio",
+      "Gradio",
       "Qt"
     ],
     "Backend & APIs": [
       "FastAPI",
-        "SQLAlchemy",
+      "SQLAlchemy",
       "Pydantic",
       "JWT"
     ],
@@ -227,9 +227,8 @@
     ],
     "Tools & CI": [
       "Git",
-        "pytest",
-      "Gradle",
-      "FFmpeg"
+      "pytest",
+      "Gradle"
     ]
   }
 }

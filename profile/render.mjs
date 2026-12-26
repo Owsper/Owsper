@@ -1,4 +1,4 @@
-// Draws every card (light + dark) into profile/cards/ and writes README.md.
+// Draws every card (light + dark) into assets/ and writes README.md.
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -12,8 +12,7 @@ const ICONS = JSON.parse(readFileSync(new URL('../assets/icons.json', import.met
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.dirname(here);
 const cfg = JSON.parse(await readFile(path.join(here, 'config.json'), 'utf8'));
-const cardsDir = path.join(here, 'cards');
-await rm(cardsDir, { recursive: true, force: true });
+const cardsDir = path.join(root, 'assets');
 await mkdir(cardsDir, { recursive: true });
 
 // ---------- fonts ----------
@@ -66,7 +65,25 @@ function shades(levels, n) { // interpolate the 5 stops into n shades
 // Animation registry: every card loops on one shared clock; bucketed keyframes carry each element's delay.
 class Anim {
   constructor(T) { this.T = T; this.sw = { lo: "#000", hi: "#fff" }; this.used = new Map(); }
-  c(kind, delay) {
+  c(kind, delay, extra = {}) {
+    if (kind === 'bloom') {
+      const b = Math.max(0, Math.min(9, Math.round(delay)));
+      const inStart = b * 4;
+      const inEnd = inStart + 6;
+      const outStart = 92 - b * 2;
+      const name = `bloom${b}`;
+      this.used.set(name, { kind, b, inStart, inEnd, outStart });
+      return name;
+    }
+    if (kind === 'slideLR') {
+      const b = Math.max(0, Math.min(11, Math.round(delay)));
+      const inStart = Math.round(b * 2.5);
+      const inEnd = inStart + 5;
+      const outStart = 55 + b * 2.5;
+      const name = `slideLR${b}`;
+      this.used.set(name, { kind, b, inStart, inEnd, outStart });
+      return name;
+    }
     const pct = Math.min(80, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
     const name = `${kind}${String(pct).replace('.', '_')}`;
     this.used.set(name, { kind, pct });
@@ -76,8 +93,21 @@ class Anim {
     const hide = { pop: 'opacity:0;transform:scale(.3)', fade: 'opacity:0', drop: 'opacity:0;transform:translateY(-46px)', flip: 'opacity:0;transform:scaleX(0)', grow: 'opacity:0;transform:scaleY(0)', slide: 'opacity:0;transform:translateX(-18px)' };
     const show = 'opacity:1;transform:none';
     let out = '';
-    for (const [name, { kind, pct }] of this.used) {
+    for (const [name, info] of this.used) {
       const T = this.T;
+      if (info.kind === 'bloom') {
+        const { inStart, inEnd, outStart } = info;
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
+        out += `@keyframes ${name}{0%,${inStart}%{opacity:0;transform:scale(.25)}${inEnd}%,${outStart}%{opacity:1;transform:scale(1)}${outStart + 4}%,100%{opacity:0;transform:scale(1)}}`;
+        continue;
+      }
+      if (info.kind === 'slideLR') {
+        const { inStart, inEnd, outStart } = info;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,${inStart}%{opacity:0;transform:translateX(-18px)}${inEnd}%,${outStart}%{opacity:1;transform:none}${outStart + 4}%,100%{opacity:0;transform:translateX(-18px)}}`;
+        continue;
+      }
+      const { kind, pct } = info;
       out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
       if (kind === 'sweep') {
         out += `@keyframes ${name}{0%,${pct}%{fill:${this.sw.lo}}${(pct + 2.5).toFixed(1)}%{fill:${this.sw.hi}}${(pct + 7).toFixed(1)}%,100%{fill:${this.sw.lo}}}`;
@@ -210,10 +240,12 @@ function header(pal) {
   let body = '';
   // photo
   if (photoLum) {
-    const pitch = 8, ox = 48, oy = 52;
+    const pitch = 8, ox = 48, oy = 52, maxD = Math.sqrt(2) * 20;
     for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) {
       const lum = photoLum[j * 40 + i], idx = clamp(Math.round((dark ? lum : 1 - lum) * 6), 0, 6);
-      body += `<rect x="${ox + i * pitch}" y="${oy + j * pitch}" width="6" height="6" rx="1.2" class="s${idx} a ${A.c('pop', (i + j) * 0.025)}"/>`;
+      const d = Math.sqrt((i - 19.5) * (i - 19.5) + (j - 19.5) * (j - 19.5)) / maxD;
+      const bucket = Math.round(d * 9);
+      body += `<rect x="${ox + i * pitch}" y="${oy + j * pitch}" width="6" height="6" rx="1.2" class="s${idx} a ${A.c('bloom', bucket)}"/>`;
     }
   }
   // name grid
@@ -225,13 +257,14 @@ function header(pal) {
   const { cells, cols: nc } = nameCells(cfg.name), off = Math.floor((cols - nc) / 2), top = 4;
   for (const [cx, cy] of cells) {
     const x = gx + (off + cx) * pitch, y = gy + (top + cy) * pitch;
-    body += `<g class="a ${A.c('fade', 1.7 + cx * 0.04)}"><rect x="${x}" y="${y}" width="12" height="12" rx="2" class="nm ${A.c('sweep', 3.4 + cx * 0.035)}"/></g>`;
+    const b = Math.round((cx / Math.max(1, nc)) * 11);
+    body += `<g class="a ${A.c('slideLR', b)}"><rect x="${x}" y="${y}" width="12" height="12" rx="2" class="nm ${A.c('sweep', 3.4 + cx * 0.035)}"/></g>`;
   }
   const cxm = gx + (cols * pitch) / 2 - 2;
-  body += t(cxm, 324, cfg.role, { size: 28, bold: true, anchor: 'middle', cls: A.c("fade", 3) });
+  body += t(cxm, 324, cfg.role, { size: 28, bold: true, anchor: 'middle' });
   const locLine = cfg.location ? `// ${cfg.location}` : `// ${cfg.fact}`;
-  body += t(cxm, 358, locLine, { size: 20, fill: pal.muted, anchor: 'middle', cls: A.c("fade", 3.3) });
-  body += t(cxm, 392, `@${cfg.username}`, { size: 16, fill: l[3], anchor: 'middle', cls: A.c("fade", 3.6) });
+  body += t(cxm, 358, locLine, { size: 20, fill: pal.muted, anchor: 'middle' });
+  body += t(cxm, 392, `@${cfg.username}`, { size: 16, fill: l[3], anchor: 'middle' });
   return shell({ w: W, h: H, title: `${cfg.name} — ${cfg.role}`, desc: `Profile header of ${cfg.username}: pixel-art portrait and the name ${cfg.name} lit up on a contribution grid.`, pal, anim: A, chars, body,
     css: css + `.nm{fill:${l[4]}}` });
 }
@@ -273,7 +306,7 @@ function stack(pal) {
       const yy = y + r * rowH;
       const name = items[i];
       body += `<g class="a ${A.c('flip', 0.15 + (i * 0.08))}"><rect x="${x}" y="${yy}" width="${tileW}" height="${tileH}" rx="6" class="l0"/><rect x="${x + 0.5}" y="${yy + 0.5}" width="${tileW - 1}" height="${tileH - 1}" rx="6" fill="none" stroke="${pal.border}"/>`
-        + icon(name, x + tileW / 2 - 14, yy + 10, 28, pal.text)
+        + icon(name, x + tileW / 2 - 14, yy + 10, 28, l[3])
         + t(x + tileW / 2, yy + 62, name, { size: 12, anchor: 'middle', bold: true })
         + '</g>';
     }
@@ -343,8 +376,20 @@ function streak(pal) {
 }
 
 function projectsHead(pal) {
-  const W = 1280, H = 96, A = new Anim(11), { chars, t, typed } = textKit(pal), { l, css } = levelCss(pal);
-  let body = typed(40, 60, '$ ls ~/projects', A, 0.3, 0.07, { size: 28, bold: true }) + t(W - 40, 60, `${cfg.projects.length} repositories`, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('fade', 1.6) });
+  const W = 1280, H = 96, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const shades27 = shades([pal.muted, l[2], l[4]], 27);
+  let body = '';
+  // left icon: 2x3 grid of small green squares
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
+    body += `<rect x="${40 + c * 12}" y="${24 + r * 12}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.2 + (r * 2 + c) * 0.08)}"/>`;
+  }
+  body += t(72, 60, 'Projects', { size: 28, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
+  body += t(232, 60, 'click a card to open it', { size: 20, fill: pal.muted, cls: A.c('fade', 0.5) });
+  // right progress bar: 27 squares fading dim -> bright
+  const sq = 10, pitch = 12, count = 27, barW = count * pitch, startX = W - 40 - barW, y0 = 43;
+  for (let i = 0; i < count; i++) {
+    body += `<rect x="${startX + i * pitch}" y="${y0}" width="${sq}" height="${sq}" rx="2" fill="${shades27[i]}" class="a ${A.c('fade', 0.4 + i * 0.03)}"/>`;
+  }
   return shell({ w: W, h: H, title: 'Projects', desc: 'Selected repositories.', pal, anim: A, chars, body, css });
 }
 
@@ -397,7 +442,7 @@ for (const [name, fn, alt] of jobs) for (const mode of ['light', 'dark']) {
 
 // ---------- README ----------
 const pic = (name, alt, width, href) => {
-  const img = `<picture><source media="(prefers-color-scheme: dark)" srcset="profile/cards/${name}-dark.svg"><img src="profile/cards/${name}-light.svg" alt="${esc(alt)}" width="${width}"></picture>`;
+  const img = `<picture><source media="(prefers-color-scheme: dark)" srcset="assets/${name}-dark.svg"><img src="assets/${name}-light.svg" alt="${esc(alt)}" width="${width}"></picture>`;
   return href ? `<a href="${esc(href)}">${img}</a>` : img;
 };
 const get = (n) => jobs.find((j) => j[0] === n);
