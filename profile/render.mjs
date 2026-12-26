@@ -400,7 +400,7 @@ function icon(name, x, y, size, color) {
   const vw = parseFloat(vb[2]) || 24, vh = parseFloat(vb[3]) || 24;
   const sc = size / Math.max(vw, vh);
   let inner = d.inner || '';
-  inner = inner.replace(/fill="[^"]*"/g, `fill="${color}"`);
+  inner = inner.replace(/fill="(?!#fff|#FFF|#ffffff|#FFFFFF)[^"]*"/g, `fill="${color}"`);
   inner = inner.replace(/stroke="[^"]*"/g, `stroke="${color}"`);
   return `<g transform="translate(${x},${y}) scale(${sc})" fill="${color}">${inner}</g>`;
 }
