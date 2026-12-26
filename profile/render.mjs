@@ -97,7 +97,7 @@ class Anim {
       const T = this.T;
       if (info.kind === 'bloom') {
         const { inStart, inEnd, outStart } = info;
-        out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
+        out += `.${name}{animation:${name} 8s ease-in-out infinite}`;
         out += `@keyframes ${name}{0%,${inStart}%{opacity:0;transform:scale(.25)}${inEnd}%,${outStart}%{opacity:1;transform:scale(1)}${outStart + 4}%,100%{opacity:0;transform:scale(1)}}`;
         continue;
       }
@@ -281,9 +281,9 @@ function about(pal) {
   ];
   const rowH = 56, y0 = 112, H = y0 + (rows.length - 1) * rowH + 44;
   let body = '';
-  // title row: 2x2 green icon + About + git log --graph
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
-    body += `<rect x="${36 + c * 11}" y="${20 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+  // title row: 2x3 green icon + About + git log --graph
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
+    body += `<rect x="${36 + c * 11}" y="${18 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
   }
   body += t(72, 44, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
   body += t(156, 44, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
