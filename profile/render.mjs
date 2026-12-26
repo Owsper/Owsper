@@ -270,19 +270,37 @@ function header(pal) {
 }
 
 function about(pal) {
-  const W = 1280, A = new Anim(12), { chars, t, typed } = textKit(pal), { l, css } = levelCss(pal);
-  const items = cfg.about, rowH = 56, y0 = 128, H = y0 + (items.length - 1) * rowH + 40;
+  const W = 1280, A = new Anim(12), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
+  const { best } = streaks(data.calendar);
+  const langs = data.languages.slice(0, 3).map((x) => x.name).join(', ');
+  const total = data.commits == null ? data.total : data.commits;
+  const rows = [
+    { hash: hash7('writing ' + langs), head: true, msg: 'Writing ' + langs, date: '2026' },
+    { hash: hash7('contributions ' + total), head: false, msg: `${total.toLocaleString()} contributions in the last year`, date: 'last 12 months' },
+    { hash: hash7('streak ' + best.len), head: false, msg: `Longest streak: ${best.len} days`, date: '2026' },
+  ];
+  const rowH = 56, y0 = 112, H = y0 + (rows.length - 1) * rowH + 44;
   let body = '';
-  body += t(36, 40, `~/${cfg.username} $ git log --graph`, { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
-  body += `<rect x="32" y="64" width="${W - 64}" height="1" fill="${pal.border}"/>`;
-  body += `<rect x="64" y="${y0 - 36}" width="4" height="${(items.length - 1) * rowH + 36}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
-  items.forEach((it, i) => {
-    const y = y0 + i * rowH, d = 0.5 + i * 0.8, head = i === 0;
-    body += `<rect x="58" y="${y - 16}" width="16" height="16" rx="3" class="${head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
-    let x = 100;
-    body += t(x, y, hash7(it.message), { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) }); x += 8 * 12;
-    if (head) { body += `<rect x="${x - 6}" y="${y - 20}" width="${15 * 12 + 12}" height="30" rx="4" fill="${pal.border}" class="${A.c('fade', d + 0.2)}"/>` + t(x, y, '(HEAD -> main)', { size: 20, fill: l[3], bold: true, cls: A.c('fade', d + 0.2) }); x += 15 * 12 + 24; }
-    body += t(x, y, it.message, { size: 20, cls: A.c('slide', d + 0.3) });
+  // title row: 2x2 green icon + About + git log --graph
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+    body += `<rect x="${36 + c * 11}" y="${20 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+  }
+  body += t(72, 44, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(156, 44, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  // command prompt
+  body += t(40, 80, '$ git log --graph --oneline --decorate', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
+  // vertical green line
+  body += `<rect x="62" y="${y0 - 12}" width="4" height="${(rows.length - 1) * rowH + 24}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
+  rows.forEach((it, i) => {
+    const y = y0 + i * rowH, d = 0.6 + i * 0.7;
+    body += `<rect x="56" y="${y - 6}" width="12" height="12" rx="2" class="${it.head ? 'l4' : 'l3'} a ${A.c('pop', d)}"/>`;
+    body += t(84, y, it.hash, { size: 20, fill: l[3], bold: true, cls: A.c('slide', d + 0.15) });
+    let x = 84 + 7 * 12 + 12;
+    if (it.head) {
+      body += t(x, y, '(HEAD -> main)', { size: 20, fill: l[4], bold: true, cls: A.c('fade', d + 0.2) });
+      x += 15 * 12 + 16;
+    }
+    body += t(x, y, it.msg, { size: 20, cls: A.c('slide', d + 0.3) });
     body += t(W - 40, y, it.date, { size: 20, fill: pal.muted, anchor: 'end', cls: A.c('fade', d + 0.4) });
   });
   return shell({ w: W, h: H, title: 'About', desc: 'git log --graph of what I am building, learning and have shipped.', pal, anim: A, chars, body, css });
