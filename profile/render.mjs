@@ -371,11 +371,12 @@ function about(pal) {
   const innerFill = pal.card;
   let body = '';
   // title row: 2x3 green icon + About + git log --graph (outside inner box) with good padding
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    body += `<rect x="${36 + c * 11}" y="${28 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
+  const aboutIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+    body += `<rect x="${36 + c * 11}" y="${35 + r * 11}" width="8" height="8" rx="1.5" fill="${aboutIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
   }
-  body += t(72, 52, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(156, 52, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  body += t(78, 52, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(160, 52, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   // inner terminal box
   body += `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="8" fill="${innerFill}" stroke="${pal.border}"/>`;
   // command prompt inside inner box (with padding)
@@ -427,19 +428,18 @@ function stats(pal, ox = 0) {
   const commitsLabel = (data.commits == null) ? 'contrib.' : 'commits';
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
   let body = '';
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) body += `<rect x="${32 + c * 11}" y="${24 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
-  body += t(68, 48, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(152, 48, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  const iconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${32 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(78, 56, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(160, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
-  body += `<rect x="32" y="64" width="${W - 64}" height="1" fill="${pal.border}"/>`;
-  const bh = 20, bw = 64, base = 340, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
+  const bh = 20, bw = 64, base = 348, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
   cols.forEach(([label, v], ci) => {
     const n = v > 0 ? clamp(Math.ceil(Math.log2(v + 1)) + 1, 1, 9) : 0, x = 32 + ci * colW + (colW - bw) / 2;
     for (let k = 0; k < n; k++) body += `<rect x="${x}" y="${base - (k + 1) * (bh + 4)}" width="${bw}" height="${bh}" rx="3" ${ci === lead ? `class="l3 ` : `fill="${pal.muted}" fill-opacity=".35" class="`}${A.c('drop', 0.3 + ci * 0.35 + k * 0.1)}"/>`;
     body += t(x + bw / 2, base - n * (bh + 4) - 12, String(v), { size: 28, bold: true, anchor: 'middle', cls: A.c('fade', 0.3 + ci * 0.35 + n * 0.1 + 0.2) });
-    body += t(x + bw / 2, base + 32, label, { size: 20, fill: pal.muted, anchor: 'middle', cls: A.c('fade', 0.6 + ci * 0.2) });
+    body += t(x + bw / 2, base + 36, label, { size: 20, fill: pal.muted, anchor: 'middle', cls: A.c('fade', 0.6 + ci * 0.2) });
   });
-  body += t(32, H - 16, 'contrib.: last 12 months - others: all time - followers: 2', { size: 16, fill: pal.muted });
   return shell({ w: W, h: H, ox, canvas: 640, title: 'Stats', desc: `Contributions ${commitsVal}, pull requests ${data.prs}, issues ${data.issues}, stars ${data.stars}, repositories ${data.repos}, followers ${data.followers}.`, pal, anim: A, chars, body, css });
 }
 
@@ -452,17 +452,17 @@ function languages(pal, ox = 0) {
   top.map((x, i) => [x.pct - Math.floor(x.pct), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rem-- > 0) sq[i]++; });
   const colors = [l[3], mix(pal.muted, pal.card, 0), mix(pal.muted, pal.card, 0.4), mix(pal.muted, pal.card, 0.65), pal.border];
   let body = '';
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) body += `<rect x="${32 + c * 11}" y="${24 + r * 11}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.1 + (r * 2 + c) * 0.05)}"/>`;
-  body += t(68, 48, 'Languages', { size: 24, bold: true, cls: A.c('fade', 0.2) });
-  body += t(210, 48, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
+  const iconShades2 = [l[2], l[3], l[4], l[2], l[1], l[4]];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${32 + c * 11}" y="${38 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades2[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  body += t(78, 56, 'Languages', { size: 24, bold: true, cls: A.c('fade', 0.2) });
+  body += t(232, 56, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
-  body += `<rect x="32" y="64" width="${W - 64}" height="1" fill="${pal.border}"/>`;
   const owner = []; sq.forEach((n, i) => { for (let k = 0; k < n; k++) owner.push(i); });
-  const p = 32, gx = 32, gy = 72;
+  const p = 32, gx = 32, gy = 80;
   owner.forEach((o, i) => body += `<rect x="${gx + (i % 10) * p}" y="${gy + Math.floor(i / 10) * p}" width="28" height="28" rx="4" fill="${colors[o]}" class="a ${A.c('pop', 0.2 + i * 0.04)}"/>`);
   const lx = 384;
   top.forEach((x, i) => {
-    const y = 112 + i * 56, d = 0.6 + i * 0.5;
+    const y = 120 + i * 56, d = 0.6 + i * 0.5;
     body += `<rect x="${lx}" y="${y - 14}" width="16" height="16" rx="3" fill="${colors[i]}" class="${A.c('fade', d)}"/>` + t(lx + 28, y, x.name, { size: 20, bold: true, cls: A.c('fade', d) }) + t(lx + 28, y + 24, `${x.pct.toFixed(1)}%`, { size: 16, fill: pal.muted, cls: A.c('fade', d) });
   });
   body += t(32, H - 16, '1 square = 1% of code', { size: 16, fill: pal.muted });

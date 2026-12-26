@@ -13,10 +13,6 @@
   },
   "about": [
     {
-      "message": "Alpine: AI interview coach — React 19, Vite 8, FastAPI",
-      "date": "Nov 2026"
-    },
-    {
       "message": "Vera: church platform — 33 tables, 80 endpoints, verify.py",
       "date": "Dec 2026"
     },
@@ -81,17 +77,6 @@
         "fastapi",
         "postgresql",
         "pydantic"
-      ]
-    },
-    {
-      "name": "Alpine",
-      "url": "https://github.com/Owsper/Alpine",
-      "description": "Rehearse a job interview with an AI interviewer. Every score quotes your answer; the next take targets weak spots.",
-      "language": "TypeScript",
-      "tags": [
-        "react",
-        "vite",
-        "fastapi"
       ]
     },
     {
