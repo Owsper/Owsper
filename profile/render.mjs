@@ -205,9 +205,9 @@ async function photoGrid() {
   const meta = await sharp(file).metadata();
   const size = Math.min(c.size, meta.width, meta.height);
   const { data: px } = await sharp(file).extract({ left: Math.min(c.left, meta.width - size), top: Math.min(c.top, meta.height - size), width: size, height: size })
-    .greyscale().resize(40, 40, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
+    .greyscale().resize(20, 20, { fit: 'fill', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
   const v = [...px].sort((a, b) => a - b), lo = v[Math.floor(v.length * 0.04)], hi = v[Math.floor(v.length * 0.97)];
-  return Array.from({ length: 1600 }, (_, i) => clamp((px[i] - lo) / Math.max(1, hi - lo), 0, 1)); // 0 dark .. 1 bright
+  return Array.from({ length: 400 }, (_, i) => clamp((px[i] - lo) / Math.max(1, hi - lo), 0, 1)); // 0 dark .. 1 bright
 }
 const photoLum = await photoGrid();
 
@@ -240,19 +240,19 @@ function header(pal) {
   let body = '';
   // photo
   if (photoLum) {
-    const pitch = 8, ox = 48, oy = 52, maxD = Math.sqrt(2) * 20;
-    for (let j = 0; j < 40; j++) for (let i = 0; i < 40; i++) {
-      const lum = photoLum[j * 40 + i], idx = clamp(Math.round((dark ? lum : 1 - lum) * 6), 0, 6);
-      const d = Math.sqrt((i - 19.5) * (i - 19.5) + (j - 19.5) * (j - 19.5)) / maxD;
+    const pitch = 16, ox = 48, oy = 52, maxD = Math.sqrt(2) * 10;
+    for (let j = 0; j < 20; j++) for (let i = 0; i < 20; i++) {
+      const lum = photoLum[j * 20 + i], idx = clamp(Math.round((dark ? lum : 1 - lum) * 6), 0, 6);
+      const d = Math.sqrt((i - 9.5) * (i - 9.5) + (j - 9.5) * (j - 9.5)) / maxD;
       const bucket = Math.round(d * 9);
-      body += `<rect x="${ox + i * pitch}" y="${oy + j * pitch}" width="6" height="6" rx="1.2" class="s${idx} a ${A.c('bloom', bucket)}"/>`;
+      body += `<rect x="${ox + i * pitch}" y="${oy + j * pitch}" width="12" height="12" rx="2.4" class="s${idx} a ${A.c('bloom', bucket)}"/>`;
     }
   }
   // name grid
   const cols = 47, rows = 15, pitch = 16, gx = 480, gy = 40, r = rng(11);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const v = r(), lv = v < 0.55 ? 0 : v < 0.8 ? 1 : v < 0.95 ? 2 : 3;
-    body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l${lv} a ${A.c('pop', 0.2 + (x + y) * 0.02)}"/>`;
+    body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l${lv}"/>`;
   }
   const { cells, cols: nc } = nameCells(cfg.name), off = Math.floor((cols - nc) / 2), top = 4;
   for (const [cx, cy] of cells) {
@@ -273,7 +273,7 @@ function about(pal) {
   const W = 1280, A = new Anim(12), { chars, t, typed } = textKit(pal), { l, css } = levelCss(pal);
   const items = cfg.about, rowH = 56, y0 = 128, H = y0 + (items.length - 1) * rowH + 40;
   let body = '';
-  body += t(36, 40, `~/${cfg.username} $ git log --graph`, { size: 20, fill: pal.muted });
+  body += t(36, 40, `~/${cfg.username} $ git log --graph`, { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   body += `<rect x="32" y="64" width="${W - 64}" height="1" fill="${pal.border}"/>`;
   body += `<rect x="64" y="${y0 - 36}" width="4" height="${(items.length - 1) * rowH + 36}" class="l2 g ${A.c('grow', 0.5)}" style="animation-duration:3.2s"/>`;
   items.forEach((it, i) => {
@@ -295,7 +295,7 @@ function stack(pal) {
   const totalTools = Object.values(groups).reduce((a, b) => a + b.length, 0);
   const rows = Object.values(groups).reduce((a, g) => a + Math.ceil(g.length / per), 0);
   const H = y0 + rows * rowH + 16;
-  let body = t(36, 48, '$ ls stack/', { size: 24, bold: true }) + t(W - 36, 48, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end' });
+  let body = t(36, 48, '$ ls stack/', { size: 24, bold: true, cls: A.c('fade', 0.3) }) + t(W - 36, 48, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end', cls: A.c('fade', 0.5) });
   let y = y0;
   for (const [grp, items] of Object.entries(groups)) {
     const rowsG = Math.ceil(items.length / per);
@@ -320,7 +320,7 @@ function stats(pal, ox = 0) {
   const commitsVal = (data.commits == null) ? data.total : data.commits;
   const commitsLabel = (data.commits == null) ? 'contrib.' : 'commits';
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
-  let body = t(32, 48, '$ git shortlog', { size: 24, bold: true });
+  let body = t(32, 48, '$ git shortlog', { size: 24, bold: true, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const bh = 20, bw = 64, base = 340, colW = (W - 64) / 5, lead = cols.reduce((m, c, i) => (c[1] > cols[m][1] ? i : m), 0);
   cols.forEach(([label, v], ci) => {
@@ -341,7 +341,7 @@ function languages(pal, ox = 0) {
   const sq = top.map((x) => Math.floor(x.pct)); let rem = 100 - sq.reduce((a, b) => a + b, 0);
   top.map((x, i) => [x.pct - Math.floor(x.pct), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rem-- > 0) sq[i]++; });
   const colors = [l[3], mix(pal.muted, pal.card, 0), mix(pal.muted, pal.card, 0.4), mix(pal.muted, pal.card, 0.65), pal.border];
-  let body = t(32, 48, '$ git lang --stat', { size: 24, bold: true });
+  let body = t(32, 48, '$ git lang --stat', { size: 24, bold: true, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const owner = []; sq.forEach((n, i) => { for (let k = 0; k < n; k++) owner.push(i); });
   const p = 32, gx = 32, gy = 72;
@@ -358,7 +358,7 @@ function languages(pal, ox = 0) {
 function streak(pal) {
   const W = 1280, H = 368, A = new Anim(14), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
   const cal = data.calendar, { best, current } = streaks(cal), pitch = 16, gx = 40, gy = 136;
-  let body = t(40, 48, '$ git streak', { size: 24, bold: true });
+  let body = t(40, 48, '$ git streak', { size: 24, bold: true, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 40, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
   const first = new Date(cal[0].date + 'T00:00:00Z').getUTCDay();
   const lvl = (c) => (c === 0 ? 0 : c < 3 ? 1 : c < 7 ? 2 : 3);
@@ -413,7 +413,7 @@ function linkBtn(pal, k, i) {
 
 function footer(pal) {
   const W = 1280, H = 164, A = new Anim(12), { chars, t, typed } = textKit(pal), { l, css } = levelCss(pal);
-  let body = typed(40, 60, '$ git push origin main', A, 0.2, 0.07, { size: 28, bold: true });
+  let body = t(40, 60, '$ git push origin main', { size: 28, bold: true, cls: A.c('fade', 0.3) });
   const n = 48; body += t(40, 100, 'Writing objects:', { size: 20, fill: pal.muted, cls: A.c('fade', 1.8) });
   for (let i = 0; i < n; i++) body += `<rect x="${264 + i * 16}" y="${88}" width="12" height="12" rx="2" class="l${i < n - 1 ? 3 : 4} ${A.c('pop', 1.9 + i * 0.05)} a"/>`;
   body += t(40, 136, 'Everything up-to-date', { size: 24, bold: true, fill: l[3], cls: A.c('fade', 4.6) });
