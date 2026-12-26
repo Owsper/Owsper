@@ -1,0 +1,142 @@
+[
+ {
+  "width": "100%",
+  "items": [
+   {
+    "name": "header",
+    "alt": "Header: pixel portrait and name on a contribution grid",
+    "href": null
+   }
+  ]
+ },
+ {
+  "width": "100%",
+  "items": [
+   {
+    "name": "about",
+    "alt": "About: git log graph of what I am building and learning",
+    "href": null
+   }
+  ]
+ },
+ {
+  "width": "49.95%",
+  "items": [
+   {
+    "name": "stats",
+    "alt": "GitHub stats as block towers",
+    "href": null
+   },
+   {
+    "name": "languages",
+    "alt": "Language share grid",
+    "href": null
+   }
+  ]
+ },
+ {
+  "width": "100%",
+  "items": [
+   {
+    "name": "stack",
+    "alt": "Tech stack tiles",
+    "href": null
+   }
+  ]
+ },
+ {
+  "width": "100%",
+  "items": [
+   {
+    "name": "streak",
+    "alt": "Contribution graph and streaks",
+    "href": null
+   }
+  ]
+ },
+ {
+  "width": "100%",
+  "items": [
+   {
+    "name": "projects",
+    "alt": "Projects heading",
+    "href": null
+   }
+  ]
+ },
+ {
+  "width": "49.95%",
+  "items": [
+   {
+    "name": "project-1",
+    "alt": "Project Vera: Membership, giving, payments and accounting in one platform. verify.py re-counts 33 tables and 80 endpoints from source.",
+    "href": "https://github.com/Owsper/Vera-showcase"
+   },
+   {
+    "name": "project-2",
+    "alt": "Project Alpine: Rehearse a job interview with an AI interviewer. Every score quotes your answer; the next take targets weak spots.",
+    "href": "https://github.com/Owsper/Alpine"
+   }
+  ]
+ },
+ {
+  "width": "49.95%",
+  "items": [
+   {
+    "name": "project-3",
+    "alt": "Project CONSUL: Local-first job search where every generated sentence has to cite its evidence. 209 tests, no account, no telemetry.",
+    "href": "https://github.com/Owsper/Consul-Formerly-HireMeQuackers"
+   },
+   {
+    "name": "project-4",
+    "alt": "Project ESP32flightController: A whole flight deck in one joystick. Axes pass a dead zone and a response curve, then reach the PC as a USB HID controller.",
+    "href": "https://github.com/Owsper/ESP32flightController"
+   }
+  ]
+ },
+ {
+  "width": "49.95%",
+  "items": [
+   {
+    "name": "project-5",
+    "alt": "Project WW2-Dogfight: Flight modelled as force: a Bf 109 as a rigidbody over sculpted terrain. The game the ESP32 stick is built to fly.",
+    "href": "https://github.com/Owsper/WW2-Dogfight"
+   },
+   {
+    "name": "project-6",
+    "alt": "Project Assistive Object Classifier: Fifteen household objects, three architectures, ConvNeXt-Tiny chosen. Grad-CAM and SHAP show what the model looks at.",
+    "href": "https://github.com/Owsper/Assistive-Object-Classifier"
+   }
+  ]
+ },
+ {
+  "width": "33.28%",
+  "items": [
+   {
+    "name": "link-1",
+    "alt": "GitHub link",
+    "href": "https://github.com/Owsper"
+   },
+   {
+    "name": "link-2",
+    "alt": "Repositories link",
+    "href": "https://github.com/Owsper?tab=repositories"
+   },
+   {
+    "name": "link-3",
+    "alt": "Live demo link",
+    "href": "https://huggingface.co/spaces/owsper/assistive-object-classifier"
+   }
+  ]
+ },
+ {
+  "width": "100%",
+  "items": [
+   {
+    "name": "footer",
+    "alt": "Footer: git push origin main, everything up-to-date",
+    "href": null
+   }
+  ]
+ }
+]

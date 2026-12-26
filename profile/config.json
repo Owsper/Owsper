@@ -1,0 +1,250 @@
+{
+  "username": "Owsper",
+  "name": "OWSPER",
+  "role": "software \u00b7 firmware \u00b7 systems",
+  "location": null,
+  "photo": {
+    "file": "profile/photo.jpg",
+    "crop": {
+      "left": 0,
+      "top": 0,
+      "size": 460
+    }
+  },
+  "about": [
+    {
+      "message": "Alpine: AI interview coach \u00e2\u20ac\u201d React 19, Vite 8, FastAPI",
+      "date": "Nov 2026"
+    },
+    {
+      "message": "Vera: church platform \u00e2\u20ac\u201d 33 tables, 80 endpoints, verify.py",
+      "date": "Dec 2026"
+    },
+    {
+      "message": "CONSUL: local-first job search, 209 tests, evidence-cited output",
+      "date": "Nov 2026"
+    },
+    {
+      "message": "ESP32flightController: USB HID flight stick on ESP32-S3",
+      "date": "Nov 2026"
+    },
+    {
+      "message": "WW2-Dogfight: Unity 6 / HDRP flight simulator",
+      "date": "Nov 2026"
+    },
+    {
+      "message": "Assistive Object Classifier: ConvNeXt-Tiny + Grad-CAM + SHAP, live demo",
+      "date": "Jul 2026"
+    },
+    {
+      "message": "Opened GitHub account",
+      "date": "Apr 2022"
+    }
+  ],
+  "stack": [
+    "Python",
+    "C++",
+    "C#",
+    "Java",
+    "TypeScript",
+    "JavaScript",
+    "React",
+    "Vite",
+    "Streamlit",
+    "Gradio",
+    "Qt",
+    "FastAPI",
+    "Flask",
+    "SQLAlchemy",
+    "Pydantic",
+    "JWT",
+    "PyTorch",
+    "OpenCV",
+    "MediaPipe",
+    "PaddleOCR",
+    "Unity",
+    "MuJoCo",
+    "HLSL",
+    "PostgreSQL",
+    "SQLite",
+    "Supabase",
+    "PlatformIO",
+    "Arduino",
+    "ESP32",
+    "Git",
+    "GitHub Actions",
+    "pytest",
+    "Gradle",
+    "FFmpeg",
+    "HTML5",
+    "CSS"
+  ],
+  "projects": [
+    {
+      "name": "Vera",
+      "url": "https://github.com/Owsper/Vera-showcase",
+      "description": "Membership, giving, payments and accounting in one platform. verify.py re-counts 33 tables and 80 endpoints from source.",
+      "language": "Python",
+      "tags": [
+        "fastapi",
+        "postgresql",
+        "pydantic"
+      ]
+    },
+    {
+      "name": "Alpine",
+      "url": "https://github.com/Owsper/Alpine",
+      "description": "Rehearse a job interview with an AI interviewer. Every score quotes your answer; the next take targets weak spots.",
+      "language": "TypeScript",
+      "tags": [
+        "react",
+        "vite",
+        "fastapi"
+      ]
+    },
+    {
+      "name": "CONSUL",
+      "url": "https://github.com/Owsper/Consul-Formerly-HireMeQuackers",
+      "description": "Local-first job search where every generated sentence has to cite its evidence. 209 tests, no account, no telemetry.",
+      "language": "Python",
+      "tags": [
+        "streamlit",
+        "sqlalchemy",
+        "pytest"
+      ]
+    },
+    {
+      "name": "ESP32flightController",
+      "url": "https://github.com/Owsper/ESP32flightController",
+      "description": "A whole flight deck in one joystick. Axes pass a dead zone and a response curve, then reach the PC as a USB HID controller.",
+      "language": "C++",
+      "tags": [
+        "platformio",
+        "esp32",
+        "usb-hid"
+      ]
+    },
+    {
+      "name": "WW2-Dogfight",
+      "url": "https://github.com/Owsper/WW2-Dogfight",
+      "description": "Flight modelled as force: a Bf 109 as a rigidbody over sculpted terrain. The game the ESP32 stick is built to fly.",
+      "language": "HLSL",
+      "tags": [
+        "unity",
+        "hdrp",
+        "c#"
+      ]
+    },
+    {
+      "name": "Assistive Object Classifier",
+      "url": "https://github.com/Owsper/Assistive-Object-Classifier",
+      "description": "Fifteen household objects, three architectures, ConvNeXt-Tiny chosen. Grad-CAM and SHAP show what the model looks at.",
+      "language": "Python",
+      "tags": [
+        "pytorch",
+        "gradio",
+        "shap"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/Owsper"
+    },
+    {
+      "label": "Repositories",
+      "icon": "github",
+      "url": "https://github.com/Owsper?tab=repositories"
+    },
+    {
+      "label": "Live demo",
+      "icon": "huggingface",
+      "url": "https://huggingface.co/spaces/owsper/assistive-object-classifier"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#F6F8FA",
+      "border": "#D0D7DE",
+      "text": "#1F2328",
+      "muted": "#656D76",
+      "levels": [
+        "#EBEDF0",
+        "#9BE9A8",
+        "#40C463",
+        "#30A14E",
+        "#216E39"
+      ]
+    },
+    "dark": {
+      "card": "#0D1117",
+      "border": "#30363D",
+      "text": "#E6EDF3",
+      "muted": "#8B949E",
+      "levels": [
+        "#161B22",
+        "#0E4429",
+        "#006D32",
+        "#26A641",
+        "#39D353"
+      ]
+    }
+  },
+  "fact": "13 public repositories \u00b7 1,710 contributions in the last year",
+  "stack_groups": {
+    "Languages": [
+      "Python",
+      "C++",
+      "C#",
+      "Java",
+      "TypeScript",
+      "JavaScript",
+      "HTML5",
+      "CSS"
+    ],
+    "Frontend & UI": [
+      "React",
+      "Vite",
+      "Streamlit",
+      "Gradio",
+      "Qt"
+    ],
+    "Backend & APIs": [
+      "FastAPI",
+      "Flask",
+      "SQLAlchemy",
+      "Pydantic",
+      "JWT"
+    ],
+    "AI & ML": [
+      "PyTorch",
+      "OpenCV",
+      "MediaPipe",
+      "PaddleOCR"
+    ],
+    "Game & Robotics": [
+      "Unity",
+      "MuJoCo",
+      "HLSL"
+    ],
+    "Databases": [
+      "PostgreSQL",
+      "SQLite",
+      "Supabase"
+    ],
+    "Embedded": [
+      "PlatformIO",
+      "Arduino",
+      "ESP32"
+    ],
+    "Tools & CI": [
+      "Git",
+      "GitHub Actions",
+      "pytest",
+      "Gradle",
+      "FFmpeg"
+    ]
+  }
+}
