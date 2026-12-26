@@ -66,6 +66,29 @@ function shades(levels, n) { // interpolate the 5 stops into n shades
 class Anim {
   constructor(T) { this.T = T; this.sw = { lo: "#000", hi: "#fff" }; this.used = new Map(); }
   c(kind, delay, extra = {}) {
+    if (kind === 'rolePop') {
+      const name = 'rolePop';
+      this.used.set(name, { kind });
+      return name;
+    }
+    if (kind === 'bgCell') {
+      const fb = Math.max(0, Math.min(9, Math.round(extra.fadeBucket ?? delay)));
+      const inStart = Math.round(fb * (15 / 9));
+      const inEnd = inStart + 8;
+      const outStart = 30 + Math.round(fb * (10 / 9));
+      const name = `bgCell_${fb}`;
+      this.used.set(name, { kind, fb, inStart, inEnd, outStart });
+      return name;
+    }
+    if (kind === 'nameCell') {
+      const cb = Math.max(0, Math.min(11, Math.round(delay)));
+      const inStart = 50 + Math.round(cb * (10 / 11));
+      const inEnd = inStart + 6;
+      const outStart = 80 + Math.round(cb * (10 / 11));
+      const name = `nameCell${cb}`;
+      this.used.set(name, { kind, cb, inStart, inEnd, outStart });
+      return name;
+    }
     if (kind === 'bloom') {
       const b = Math.max(0, Math.min(9, Math.round(delay)));
       const inStart = b * 4;
@@ -95,6 +118,23 @@ class Anim {
     let out = '';
     for (const [name, info] of this.used) {
       const T = this.T;
+      if (info.kind === 'rolePop') {
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,45%{opacity:0;transform:scale(.92)} 55%,80%{opacity:1;transform:scale(1)} 90%{opacity:0;transform:translateY(8px) scale(1)} 100%{opacity:0;transform:translateY(10px) scale(1)}}`;
+        continue;
+      }
+      if (info.kind === 'bgCell') {
+        const { inStart, inEnd, outStart } = info;
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
+        out += `@keyframes ${name}{0%,${inStart}%{opacity:0} ${inEnd}%,${outStart}%{opacity:1} ${outStart + 3}%,100%{opacity:0}}`;
+        continue;
+      }
+      if (info.kind === 'nameCell') {
+        const { inStart, inEnd, outStart } = info;
+        out += `.${name}{animation:${name} ${T}s ease-in-out infinite}`;
+        out += `@keyframes ${name}{0%,45%{opacity:0} ${inStart}%,${inEnd}%{opacity:1} ${outStart}%,100%{opacity:0}}`;
+        continue;
+      }
       if (info.kind === 'bloom') {
         const { inStart, inEnd, outStart } = info;
         out += `.${name}{animation:${name} 8s ease-in-out infinite}`;
@@ -234,7 +274,7 @@ function levelCss(pal) {
 }
 
 function header(pal) {
-  const W = 1280, H = 420, A = new Anim(14), { chars, t } = textKit(pal), { l, s7, css } = levelCss(pal);
+  const W = 1280, H = 420, A = new Anim(10), { chars, t } = textKit(pal), { l, s7, css } = levelCss(pal);
   const dark = pal.card[1] < '5';
   A.sw = { lo: l[4], hi: dark ? "#FFD0D1" : "#F08A80" };
   let body = '';
@@ -252,16 +292,17 @@ function header(pal) {
   const cols = 47, rows = 15, pitch = 16, gx = 480, gy = 40, r = rng(11);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const v = r(), lv = v < 0.55 ? 0 : v < 0.8 ? 1 : v < 0.95 ? 2 : 3;
-    body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l${lv}"/>`;
+    const fb = Math.round((x / cols) * 9);
+    body += `<rect x="${gx + x * pitch}" y="${gy + y * pitch}" width="12" height="12" rx="2" class="l${lv} a ${A.c('bgCell', fb, { fadeBucket: fb })}"/>`;
   }
   const { cells, cols: nc } = nameCells(cfg.name), off = Math.floor((cols - nc) / 2), top = 4;
   for (const [cx, cy] of cells) {
     const x = gx + (off + cx) * pitch, y = gy + (top + cy) * pitch;
     const b = Math.round((cx / Math.max(1, nc)) * 11);
-    body += `<g class="a ${A.c('slideLR', b)}"><rect x="${x}" y="${y}" width="12" height="12" rx="2" class="nm ${A.c('sweep', 3.4 + cx * 0.035)}"/></g>`;
+    body += `<g class="a ${A.c('nameCell', b)}"><rect x="${x}" y="${y}" width="12" height="12" rx="2" class="nm"/></g>`;
   }
   const cxm = gx + (cols * pitch) / 2 - 2;
-  body += t(cxm, 324, cfg.role, { size: 28, bold: true, anchor: 'middle' });
+  body += t(cxm, 324, cfg.role, { size: 28, bold: true, anchor: 'middle', cls: `a ${A.c('rolePop')}` });
   body += t(cxm, 358, `@${cfg.username}`, { size: 16, fill: l[3], anchor: 'middle' });
   return shell({ w: W, h: H, title: `${cfg.name} — ${cfg.role}`, desc: `Profile header of ${cfg.username}: pixel-art portrait and the name ${cfg.name} lit up on a contribution grid.`, pal, anim: A, chars, body,
     css: css + `.nm{fill:${l[4]}}` });
