@@ -74,11 +74,31 @@ class Anim {
       this.used.set(name, { kind, pct, col, row });
       return name;
     }
+    if (kind === 'labelFade') {
+      const pct = Math.min(70, Math.round((Math.round(delay * 4) / 4 / this.T) * 1000) / 10);
+      const name = `labelFade${String(pct).replace('.', '_')}`;
+      this.used.set(name, { kind, pct });
+      return name;
+    }
     if (kind === 'diagCell') {
       const diag = extra.diag ?? 0;
       const maxDiag = extra.maxDiag ?? 58;
       const name = `diagCell${diag}`;
       this.used.set(name, { kind, diag, maxDiag });
+      return name;
+    }
+    if (kind === 'barWave') {
+      const i = extra.i ?? 0;
+      const n = extra.n ?? 27;
+      const name = `barWave${i}`;
+      this.used.set(name, { kind, i, n });
+      return name;
+    }
+    if (kind === 'snakePop') {
+      const order = extra.order ?? 0;
+      const total = extra.total ?? 6;
+      const name = `snakePop${order}`;
+      this.used.set(name, { kind, order, total });
       return name;
     }
     if (kind === 'popDrop') {
@@ -185,6 +205,31 @@ class Anim {
         const exitStart = 78 + col * 0.3 + row * 0.15;
         out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
         out += `@keyframes ${name}{0%,${pct}%{opacity:0;transform:scale(.4)} ${(pct + 3).toFixed(1)}%,${exitStart}%{opacity:1;transform:scale(1)} ${exitStart + 3}%,100%{opacity:0;transform:scale(.4)}}`;
+        continue;
+      }
+      if (info.kind === 'barWave') {
+        const { i, n } = info;
+        const inStart = (i / n) * 20;
+        const inPeak = inStart + 3;
+        const inEnd = inStart + 6;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
+        const zipStart = 86 + (i / n) * 6;
+        out += `@keyframes ${name}{0%,${inStart.toFixed(1)}%{opacity:0;transform:scale(.4)} ${inPeak.toFixed(1)}%{opacity:1;transform:scale(1.35)} ${inEnd.toFixed(1)}%,${zipStart.toFixed(1)}%{opacity:1;transform:scale(1)} ${(zipStart + 2).toFixed(1)}%,100%{opacity:0;transform:scale(.4)}}`;
+        continue;
+      }
+      if (info.kind === 'snakePop') {
+        const { order, total } = info;
+        const inStart = order * 4;
+        const inPeak = inStart + 4;
+        const inEnd = inStart + 7;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite;transform-origin:center}`;
+        out += `@keyframes ${name}{0%,${inStart.toFixed(1)}%{opacity:0;transform:scale(.3)} ${inPeak.toFixed(1)}%{opacity:1;transform:scale(1.25)} ${inEnd.toFixed(1)}%,86%{opacity:1;transform:scale(1)} 92%,100%{opacity:0;transform:scale(.4)}}`;
+        continue;
+      }
+      if (info.kind === 'labelFade') {
+        const { pct } = info;
+        out += `.${name}{animation:${name} ${T}s ease-out infinite}`;
+        out += `@keyframes ${name}{0%,${pct}%{opacity:0} ${(pct + 4).toFixed(1)}%,84%{opacity:1} 88%,100%{opacity:0}}`;
         continue;
       }
       if (info.kind === 'diagCell') {
@@ -413,7 +458,7 @@ function about(pal) {
   // title row: 2x3 green icon + About + git log --graph (outside inner box) with good padding
   const aboutIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
   for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
-    body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${aboutIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+    body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${aboutIconShades[r * 3 + c]}" class="a ${A.c('snakePop', 0, { order: [2, 3, 4, 1, 0, 5][r * 3 + c], total: 6 })}"/>`;
   }
   body += t(90, 56, 'About', { size: 24, bold: true, cls: A.c('fade', 0.2) });
   body += t(172, 56, 'git log --graph', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
@@ -444,7 +489,7 @@ function stack(pal) {
   const H = y0 + rows * rowH + 16;
   const stackIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
   let body = '';
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${stackIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${stackIconShades[r * 3 + c]}" class="a ${A.c('snakePop', 0, { order: [2, 3, 4, 1, 0, 5][r * 3 + c], total: 6 })}"/>`;
   body += t(90, 56, 'Stack', { size: 24, bold: true, cls: A.c('fade', 0.3) }) + t(W - 36, 56, `${totalTools} tools`, { size: 16, fill: pal.muted, anchor: 'end', cls: A.c('fade', 0.5) });
   let y = y0;
   for (const [grp, items] of Object.entries(groups)) {
@@ -472,7 +517,7 @@ function stats(pal, ox = 0) {
   const cols = [[commitsLabel, commitsVal], ['PRs', data.prs], ['issues', data.issues], ['stars', data.stars], ['repos', data.repos]];
   let body = '';
   const iconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades[r * 3 + c]}" class="a ${A.c('snakePop', 0, { order: [2, 3, 4, 1, 0, 5][r * 3 + c], total: 6 })}"/>`;
   body += t(90, 56, 'Stats', { size: 24, bold: true, cls: A.c('fade', 0.2) });
   body += t(172, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
@@ -496,7 +541,7 @@ function languages(pal, ox = 0) {
   const colors = [l[3], mix(pal.muted, pal.card, 0), mix(pal.muted, pal.card, 0.4), mix(pal.muted, pal.card, 0.65), pal.border];
   let body = '';
   const iconShades2 = [l[2], l[3], l[4], l[2], l[1], l[4]];
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades2[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${iconShades2[r * 3 + c]}" class="a ${A.c('snakePop', 0, { order: [2, 3, 4, 1, 0, 5][r * 3 + c], total: 6 })}"/>`;
   body += t(90, 56, 'Languages', { size: 24, bold: true, cls: A.c('fade', 0.2) });
   body += t(244, 56, 'by repository', { size: 20, fill: pal.muted, cls: A.c('fade', 0.3) });
   if (sample) body += t(W - 32, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
@@ -517,7 +562,7 @@ function streak(pal) {
   const cal = data.calendar, { best, current } = streaks(cal), pitch = 16, gx = 56, gy = 160;
   const contribIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
   let body = '';
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${contribIconShades[r * 3 + c]}" class="a ${A.c('fade', 0.1 + (r * 3 + c) * 0.05)}"/>`;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${contribIconShades[r * 3 + c]}" class="a ${A.c('snakePop', 0, { order: [2, 3, 4, 1, 0, 5][r * 3 + c], total: 6 })}"/>`;
   body += t(90, 56, 'Contributions', { size: 24, bold: true, cls: A.c('fade', 0.3) });
   body += t(298, 56, 'last 12 months', { size: 20, fill: pal.muted, cls: A.c('fade', 0.4) });
   if (sample) body += t(W - 40, 48, SAMPLE, { size: 16, fill: pal.muted, anchor: 'end' });
@@ -531,15 +576,15 @@ function streak(pal) {
     const m = new Date(cal[i].date).getMonth();
     if (i === 0 || m !== new Date(cal[i-1].date).getMonth()) monthStarts.push({ i, month: m });
   }
-  monthStarts.forEach(({ i, month }) => {
+  monthStarts.forEach(({ i, month }, mi) => {
     if (month === 0) return; // skip January to avoid overlap
     const [mx] = pos(i);
-    body += t(mx, gy - 12, monthNames[month], { size: 11, fill: pal.muted, anchor: 'middle' });
+    body += t(mx, gy - 12, monthNames[month], { size: 11, fill: pal.muted, anchor: 'middle', cls: A.c('labelFade', 0.3 + mi * 0.08) });
   });
   // Day labels on left
   const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   for (const d of [1, 3, 5]) {
-    body += t(gx - 28, gy + d * pitch + 10, dayNames[d], { size: 11, fill: pal.muted });
+    body += t(gx - 28, gy + d * pitch + 10, dayNames[d], { size: 11, fill: pal.muted, cls: A.c('labelFade', 0.2 + d * 0.05) });
   }
   cal.forEach((d, i) => { const [x, y] = pos(i); const col = Math.floor((i + first) / 7); const row = (i + first) % 7; const inBest = best.len > 0 && i >= best.s && i <= best.e; body += `<rect x="${x}" y="${y}" width="12" height="12" rx="2" class="l${inBest ? 4 : lvl(d.count)} a ${A.c('diagCell', 0, { diag: col + row, maxDiag: 52 + 6 })}"/>`; });
   const sx = 930;
@@ -563,18 +608,22 @@ function streak(pal) {
 
 function projectsHead(pal) {
   const W = 1280, H = 96, A = new Anim(11), { chars, t } = textKit(pal), { l, css } = levelCss(pal);
-  const shades27 = shades([pal.muted, l[2], l[4]], 27);
+  const count = 30;
+  const shades27 = shades([l[0], l[1], l[2], l[3], l[4]], count);
   let body = '';
-  // left icon: 2x3 grid of small green squares
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) {
-    body += `<rect x="${40 + c * 12}" y="${30 + r * 12}" width="8" height="8" rx="1.5" fill="${l[4]}" class="a ${A.c('fade', 0.2 + (r * 2 + c) * 0.08)}"/>`;
+  // left icon: 2x3 grid of varied green squares (same as other titles)
+  const projIconShades = [l[2], l[3], l[4], l[2], l[1], l[4]];
+  const snakeOrder = [2, 3, 4, 1, 0, 5];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+    const pos = r * 3 + c;
+    body += `<rect x="${40 + c * 11}" y="${34 + r * 11}" width="8" height="8" rx="1.5" fill="${projIconShades[pos]}" class="a ${A.c('snakePop', 0, { order: snakeOrder[pos], total: 6 })}"/>`;
   }
-  body += t(84, 60, 'Projects', { size: 28, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
-  body += t(244, 60, 'click a card to open it', { size: 20, fill: pal.muted, cls: A.c('fade', 0.5) });
+  body += t(90, 56, 'Projects', { size: 28, bold: true, fill: l[4], cls: A.c('fade', 0.3) });
+  body += t(244, 56, 'click a card to open it', { size: 20, fill: pal.muted, cls: A.c('fade', 0.5) });
   // right progress bar: 27 squares fading dim -> bright
-  const sq = 10, pitch = 12, count = 27, barW = count * pitch, startX = W - 40 - barW, y0 = 43;
+  const sq = 10, pitch = 12, barW = count * pitch, startX = W - 40 - barW, y0 = 43;
   for (let i = 0; i < count; i++) {
-    body += `<rect x="${startX + i * pitch}" y="${y0}" width="${sq}" height="${sq}" rx="2" fill="${shades27[i]}" class="a ${A.c('fade', 0.4 + i * 0.03)}"/>`;
+    body += `<rect x="${startX + i * pitch}" y="${y0}" width="${sq}" height="${sq}" rx="2" fill="${shades27[i]}" class="a ${A.c('barWave', 0, { i, n: count })}"/>`;
   }
   return shell({ w: W, h: H, title: 'Projects', desc: 'Selected repositories.', pal, anim: A, chars, body, css });
 }
